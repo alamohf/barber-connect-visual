@@ -1,34 +1,82 @@
 
 
-## Plano: Aumentar Tamanho das Imagens de Preview na Confirmação
+## Plano: Permitir Avançar Sem Selecionar Todas as Opções
 
 ### Objetivo
 
-Aumentar as imagens de preview do corte/barba na tela de confirmação para melhor visualização.
+Remover a obrigatoriedade de selecionar todas as opções nos detalhes do corte e da barba, permitindo que o usuário avance mesmo sem completar todas as escolhas.
 
 ---
 
-### Alterações
+### Alterações Necessárias
 
 | Arquivo | Alteração |
 |---------|-----------|
-| `src/pages/Confirmation.tsx` | Aumentar dimensões das imagens de `w-28 h-28` para `w-36 h-36` e aumentar tamanho dos ícones de fallback |
+| `src/pages/HaircutDetails.tsx` | Remover a condição `disabled={!isComplete}` do botão |
+| `src/pages/BeardDetails.tsx` | Remover a condição `disabled={!isComplete}` do botão |
 
 ---
 
 ### Detalhes Técnicos
 
-**Linha 71 e 90** - Containers das imagens:
-- **Antes**: `w-28 h-28` (112px)
-- **Depois**: `w-36 h-36` (144px)
+**1. HaircutDetails.tsx - Linha 215**
 
-**Linha 80 e 99** - Ícones de fallback:
-- **Antes**: `h-10 w-10`
-- **Depois**: `h-12 w-12`
+Remover a propriedade `disabled`:
+
+```text
+// Antes:
+<Button
+  onClick={handleNext}
+  disabled={!isComplete}
+  className="w-full h-14 text-lg font-semibold"
+  size="lg"
+>
+
+// Depois:
+<Button
+  onClick={handleNext}
+  className="w-full h-14 text-lg font-semibold"
+  size="lg"
+>
+```
+
+A variável `isComplete` (linhas 95-99) pode ser mantida ou removida, já que não será mais utilizada.
+
+**2. BeardDetails.tsx - Linha 69**
+
+Remover a propriedade `disabled`:
+
+```text
+// Antes:
+<Button
+  onClick={handleNext}
+  disabled={!isComplete}
+  className="w-full h-14 text-lg font-semibold"
+  size="lg"
+>
+
+// Depois:
+<Button
+  onClick={handleNext}
+  className="w-full h-14 text-lg font-semibold"
+  size="lg"
+>
+```
+
+A variável `isComplete` (linha 26) pode ser mantida ou removida.
 
 ---
 
-### Resultado Visual
+### Comportamento Após Alteração
 
-As imagens de preview ficarão ~30% maiores, proporcionando uma visualização mais clara do estilo escolhido antes da confirmação final.
+1. O botão "Continuar" estará sempre habilitado nas páginas de detalhes
+2. O usuário poderá avançar mesmo sem escolher método, altura, laterais, acabamento, etc.
+3. Na tela de confirmação, serão exibidas apenas as opções que o usuário efetivamente selecionou
+4. O barbeiro verá apenas as preferências que foram escolhidas
+
+---
+
+### Consideração
+
+Na tela de confirmação, as opções não selecionadas simplesmente não aparecerão no resumo, já que o código atual só exibe valores que existem. Isso já está funcionando corretamente.
 

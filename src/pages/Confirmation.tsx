@@ -65,6 +65,17 @@ const Confirmation = () => {
         </div>
 
         <div className="space-y-4">
+          {/* Mensagem quando não há seleções */}
+          {!hasHaircut && !hasBeard && (
+            <div className="text-center p-8">
+              <p className="text-muted-foreground">
+                Nenhuma seleção encontrada. 
+                <br />
+                Por favor, volte e escolha seu corte.
+              </p>
+            </div>
+          )}
+
           {/* Cabelo */}
           {hasHaircut && selection.haircutStyle && (
             <>

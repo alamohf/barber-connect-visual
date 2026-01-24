@@ -30,7 +30,20 @@ export function SelectionProvider({ children }: { children: React.ReactNode }) {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        // Merge com initialSelection para garantir estrutura completa
+        return {
+          ...initialSelection,
+          ...parsed,
+          haircutDetails: {
+            ...initialSelection.haircutDetails,
+            ...parsed.haircutDetails,
+          },
+          beardDetails: {
+            ...initialSelection.beardDetails,
+            ...parsed.beardDetails,
+          },
+        };
       }
     } catch (e) {
       console.error('Erro ao recuperar seleção:', e);

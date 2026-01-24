@@ -8,36 +8,42 @@ export const haircutStyles: HaircutStyle[] = [
     name: 'Degradê',
     icon: 'TrendingDown',
     description: 'Corte com transição suave',
+    defaultImage: '/images/haircuts/fade.jpg',
   },
   {
     id: 'social',
     name: 'Social',
     icon: 'User',
     description: 'Corte clássico e elegante',
+    defaultImage: '/images/haircuts/social.jpg',
   },
   {
     id: 'undercut',
     name: 'Undercut',
     icon: 'Layers',
     description: 'Laterais raspadas, topo longo',
+    defaultImage: '/images/haircuts/undercut.jpg',
   },
   {
     id: 'buzz',
     name: 'Máquina Zero',
     icon: 'Zap',
     description: 'Corte rente uniforme',
+    defaultImage: '/images/haircuts/buzz.jpg',
   },
   {
     id: 'pompadour',
     name: 'Pompadour',
     icon: 'Crown',
     description: 'Volume no topo',
+    defaultImage: '/images/haircuts/pompadour.jpg',
   },
   {
     id: 'crew',
     name: 'Crew Cut',
     icon: 'Shield',
     description: 'Corte militar moderno',
+    defaultImage: '/images/haircuts/crew.jpg',
   },
 ];
 
@@ -47,36 +53,42 @@ export const beardStyles: BeardStyle[] = [
     name: 'Barba Cheia',
     icon: 'Square',
     description: 'Barba completa e volumosa',
+    defaultImage: '/images/beards/full.jpg',
   },
   {
     id: 'designed',
     name: 'Desenhada',
     icon: 'PenTool',
     description: 'Contornos bem definidos',
+    defaultImage: '/images/beards/designed.jpg',
   },
   {
     id: 'goatee',
     name: 'Cavanhaque',
     icon: 'Triangle',
     description: 'Apenas queixo e bigode',
+    defaultImage: '/images/beards/goatee.jpg',
   },
   {
     id: 'fade-beard',
     name: 'Degradê',
     icon: 'TrendingDown',
     description: 'Transição suave do cabelo',
+    defaultImage: '/images/beards/fade-beard.jpg',
   },
   {
     id: 'stubble',
     name: 'Por Fazer',
     icon: 'Minus',
     description: 'Barba curta e rente',
+    defaultImage: '/images/beards/stubble.jpg',
   },
   {
     id: 'clean',
     name: 'Limpa',
     icon: 'Sparkles',
     description: 'Rosto completamente liso',
+    defaultImage: '/images/beards/clean.jpg',
   },
 ];
 
@@ -86,15 +98,24 @@ export const cuttingMethods = [
 ] as const;
 
 export const machineHeights = [
-  { id: '1cm', label: '1 cm', icon: 'Ruler' },
-  { id: '2cm', label: '2 cm', icon: 'Ruler' },
-  { id: '3cm', label: '3 cm', icon: 'Ruler' },
+  { id: '0.5', label: '0.5', icon: 'Ruler' },
+  { id: '1.0', label: '1.0', icon: 'Ruler' },
+  { id: '1.5', label: '1.5', icon: 'Ruler' },
+  { id: '2', label: '2', icon: 'Ruler' },
+  { id: '3', label: '3', icon: 'Ruler' },
+  { id: '4', label: '4', icon: 'Ruler' },
 ] as const;
 
 export const sideStyles = [
   { id: 'fade', label: 'Degradê', icon: 'TrendingDown' },
   { id: 'straight', label: 'Reto', icon: 'Minus' },
   { id: 'razor', label: 'Navalhado', icon: 'Slash' },
+] as const;
+
+export const fadeTypes = [
+  { id: 'high', label: 'High Fade', icon: 'ArrowUp', description: 'Degradê alto' },
+  { id: 'mid', label: 'Mid Fade', icon: 'Minus', description: 'Degradê médio' },
+  { id: 'low', label: 'Low Fade', icon: 'ArrowDown', description: 'Degradê baixo' },
 ] as const;
 
 export const finishStyles = [

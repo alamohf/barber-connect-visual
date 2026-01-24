@@ -3,12 +3,14 @@ import { PageHeader } from '@/components/PageHeader';
 import { SummaryItem } from '@/components/SummaryItem';
 import { Button } from '@/components/ui/button';
 import { useSelection } from '@/contexts/SelectionContext';
+import { DynamicIcon } from '@/components/DynamicIcon';
 import { Check } from 'lucide-react';
 import { 
   cuttingMethods, 
   machineHeights, 
   sideStyles, 
   finishStyles,
+  fadeTypes,
   beardHeights,
   beardContours 
 } from '@/data/barberData';
@@ -61,9 +63,61 @@ const Confirmation = () => {
           <p className="text-muted-foreground">
             Revise as opções antes de confirmar
           </p>
+
+          {/* Preview das imagens */}
+          <div className="flex justify-center gap-4 mt-6">
+            {hasHaircut && selection.haircutStyle && (
+              <div className="text-center">
+              <div className="w-36 h-36 rounded-2xl border-2 border-primary overflow-hidden bg-muted mx-auto">
+                  {(selection.haircutStyle.imageData || selection.haircutStyle.defaultImage) ? (
+                    <img 
+                      src={selection.haircutStyle.imageData || selection.haircutStyle.defaultImage} 
+                      alt={selection.haircutStyle.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <DynamicIcon name={selection.haircutStyle.icon} className="h-12 w-12 text-muted-foreground" />
+                    </div>
+                  )}
+                </div>
+                <p className="text-sm font-medium mt-2">{selection.haircutStyle.name}</p>
+              </div>
+            )}
+            
+            {hasBeard && selection.beardStyle && (
+              <div className="text-center">
+              <div className="w-36 h-36 rounded-2xl border-2 border-primary overflow-hidden bg-muted mx-auto">
+                  {(selection.beardStyle.imageData || selection.beardStyle.defaultImage) ? (
+                    <img 
+                      src={selection.beardStyle.imageData || selection.beardStyle.defaultImage} 
+                      alt={selection.beardStyle.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <DynamicIcon name={selection.beardStyle.icon} className="h-12 w-12 text-muted-foreground" />
+                    </div>
+                  )}
+                </div>
+                <p className="text-sm font-medium mt-2">{selection.beardStyle.name}</p>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="space-y-4">
+          {/* Mensagem quando não há seleções */}
+          {!hasHaircut && !hasBeard && (
+            <div className="text-center p-8">
+              <p className="text-muted-foreground">
+                Nenhuma seleção encontrada. 
+                <br />
+                Por favor, volte e escolha seu corte.
+              </p>
+            </div>
+          )}
+
           {/* Cabelo */}
           {hasHaircut && selection.haircutStyle && (
             <>
@@ -87,6 +141,13 @@ const Confirmation = () => {
                       icon="Ruler"
                       label="Altura"
                       value={getLabel(machineHeights, selection.haircutDetails.machineHeight)}
+                    />
+                  )}
+                  {selection.haircutStyle?.id === 'fade' && selection.haircutDetails.fadeType && (
+                    <SummaryItem
+                      icon="TrendingDown"
+                      label="Tipo de Degradê"
+                      value={getLabel(fadeTypes, selection.haircutDetails.fadeType)}
                     />
                   )}
                   <SummaryItem

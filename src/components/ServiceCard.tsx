@@ -7,6 +7,7 @@ interface ServiceCardProps {
   icon: string;
   label: string;
   description?: string;
+  defaultImage?: string;
   imageData?: string;
   selected?: boolean;
   onClick: () => void;
@@ -20,6 +21,7 @@ export function ServiceCard({
   icon,
   label,
   description,
+  defaultImage,
   imageData,
   selected = false,
   onClick,
@@ -54,13 +56,14 @@ export function ServiceCard({
         )}
         aria-pressed={selected}
       >
-        {imageData ? (
+        {/* Hierarquia: imageData (custom) → defaultImage → icon */}
+        {(imageData || defaultImage) ? (
           <div className={cn(
             'rounded-xl overflow-hidden mx-auto border-2 border-border',
             compact ? 'h-20 w-20' : size === 'large' ? 'h-28 w-28' : 'h-24 w-24'
           )}>
             <img
-              src={imageData}
+              src={imageData || defaultImage}
               alt={label}
               className="w-full h-full object-cover"
             />

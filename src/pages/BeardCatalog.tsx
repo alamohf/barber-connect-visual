@@ -70,6 +70,7 @@ const BeardCatalog = () => {
                 icon={style.icon}
                 label={style.name}
                 description={style.description}
+                defaultImage={style.defaultImage}
                 imageData={style.imageData}
                 selected={selection.beardStyle?.id === style.id}
                 onClick={() => handleSelect(style)}
@@ -87,7 +88,7 @@ const BeardCatalog = () => {
           onClose={() => setEditingStyle(null)}
           styleName={editingStyle.name}
           styleIcon={editingStyle.icon}
-          currentImage={editingStyle.imageData}
+          currentImage={editingStyle.imageData || editingStyle.defaultImage}
           onSave={handleEditSave}
           onReset={handleEditReset}
         />

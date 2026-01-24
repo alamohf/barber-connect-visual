@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { SummaryItem } from '@/components/SummaryItem';
 import { Button } from '@/components/ui/button';
 import { useSelection } from '@/contexts/SelectionContext';
+import { DynamicIcon } from '@/components/DynamicIcon';
 import { Check } from 'lucide-react';
 import { 
   cuttingMethods, 
@@ -62,6 +63,47 @@ const Confirmation = () => {
           <p className="text-muted-foreground">
             Revise as opções antes de confirmar
           </p>
+
+          {/* Preview das imagens */}
+          <div className="flex justify-center gap-4 mt-6">
+            {hasHaircut && selection.haircutStyle && (
+              <div className="text-center">
+                <div className="w-28 h-28 rounded-2xl border-2 border-primary overflow-hidden bg-muted mx-auto">
+                  {selection.haircutStyle.imageData ? (
+                    <img 
+                      src={selection.haircutStyle.imageData} 
+                      alt={selection.haircutStyle.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <DynamicIcon name={selection.haircutStyle.icon} className="h-10 w-10 text-muted-foreground" />
+                    </div>
+                  )}
+                </div>
+                <p className="text-sm font-medium mt-2">{selection.haircutStyle.name}</p>
+              </div>
+            )}
+            
+            {hasBeard && selection.beardStyle && (
+              <div className="text-center">
+                <div className="w-28 h-28 rounded-2xl border-2 border-primary overflow-hidden bg-muted mx-auto">
+                  {selection.beardStyle.imageData ? (
+                    <img 
+                      src={selection.beardStyle.imageData} 
+                      alt={selection.beardStyle.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <DynamicIcon name={selection.beardStyle.icon} className="h-10 w-10 text-muted-foreground" />
+                    </div>
+                  )}
+                </div>
+                <p className="text-sm font-medium mt-2">{selection.beardStyle.name}</p>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="space-y-4">

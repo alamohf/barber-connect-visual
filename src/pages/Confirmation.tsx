@@ -68,7 +68,7 @@ const Confirmation = () => {
           <div className="flex justify-center gap-4 mt-6">
             {hasHaircut && selection.haircutStyle && (
               <div className="text-center">
-                <div className="w-28 h-28 rounded-2xl border-2 border-primary overflow-hidden bg-muted mx-auto">
+              <div className="w-36 h-36 rounded-2xl border-2 border-primary overflow-hidden bg-muted mx-auto">
                   {selection.haircutStyle.imageData ? (
                     <img 
                       src={selection.haircutStyle.imageData} 
@@ -77,7 +77,7 @@ const Confirmation = () => {
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <DynamicIcon name={selection.haircutStyle.icon} className="h-10 w-10 text-muted-foreground" />
+                      <DynamicIcon name={selection.haircutStyle.icon} className="h-12 w-12 text-muted-foreground" />
                     </div>
                   )}
                 </div>
@@ -87,7 +87,7 @@ const Confirmation = () => {
             
             {hasBeard && selection.beardStyle && (
               <div className="text-center">
-                <div className="w-28 h-28 rounded-2xl border-2 border-primary overflow-hidden bg-muted mx-auto">
+              <div className="w-36 h-36 rounded-2xl border-2 border-primary overflow-hidden bg-muted mx-auto">
                   {selection.beardStyle.imageData ? (
                     <img 
                       src={selection.beardStyle.imageData} 
@@ -96,7 +96,7 @@ const Confirmation = () => {
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <DynamicIcon name={selection.beardStyle.icon} className="h-10 w-10 text-muted-foreground" />
+                      <DynamicIcon name={selection.beardStyle.icon} className="h-12 w-12 text-muted-foreground" />
                     </div>
                   )}
                 </div>

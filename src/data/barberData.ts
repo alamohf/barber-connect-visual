@@ -84,9 +84,12 @@ export const cuttingMethods = [
 ] as const;
 
 export const machineHeights = [
-  { id: '1cm', label: '1 cm', icon: 'Ruler' },
-  { id: '2cm', label: '2 cm', icon: 'Ruler' },
-  { id: '3cm', label: '3 cm', icon: 'Ruler' },
+  { id: '0.5', label: '0.5', icon: 'Ruler' },
+  { id: '1.0', label: '1.0', icon: 'Ruler' },
+  { id: '1.5', label: '1.5', icon: 'Ruler' },
+  { id: '2', label: '2', icon: 'Ruler' },
+  { id: '3', label: '3', icon: 'Ruler' },
+  { id: '4', label: '4', icon: 'Ruler' },
 ] as const;
 
 export const sideStyles = [

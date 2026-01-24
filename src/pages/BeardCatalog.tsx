@@ -1,16 +1,35 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/PageHeader';
 import { ServiceCard } from '@/components/ServiceCard';
+import { StyleEditModal } from '@/components/StyleEditModal';
 import { useSelection } from '@/contexts/SelectionContext';
-import { beardStyles } from '@/data/barberData';
+import { useCustomStyles } from '@/contexts/CustomStylesContext';
+import { BeardStyle } from '@/types/barber';
 
 const BeardCatalog = () => {
   const navigate = useNavigate();
   const { selection, setBeardStyle } = useSelection();
+  const { getBeardStyles, updateStyle, resetStyle } = useCustomStyles();
+  const [editingStyle, setEditingStyle] = useState<BeardStyle | null>(null);
 
-  const handleSelect = (style: typeof beardStyles[0]) => {
+  const beardStyles = getBeardStyles();
+
+  const handleSelect = (style: BeardStyle) => {
     setBeardStyle(style);
     navigate('/beard/details');
+  };
+
+  const handleEditSave = (name: string, imageData?: string) => {
+    if (editingStyle) {
+      updateStyle(editingStyle.id, 'beard', name, imageData);
+    }
+  };
+
+  const handleEditReset = () => {
+    if (editingStyle) {
+      resetStyle(editingStyle.id, 'beard');
+    }
   };
 
   const getProgress = () => {
@@ -51,13 +70,28 @@ const BeardCatalog = () => {
                 icon={style.icon}
                 label={style.name}
                 description={style.description}
+                imageData={style.imageData}
                 selected={selection.beardStyle?.id === style.id}
                 onClick={() => handleSelect(style)}
+                onEdit={() => setEditingStyle(style)}
+                editable
               />
             </div>
           ))}
         </div>
       </main>
+
+      {editingStyle && (
+        <StyleEditModal
+          isOpen={!!editingStyle}
+          onClose={() => setEditingStyle(null)}
+          styleName={editingStyle.name}
+          styleIcon={editingStyle.icon}
+          currentImage={editingStyle.imageData}
+          onSave={handleEditSave}
+          onReset={handleEditReset}
+        />
+      )}
     </div>
   );
 };

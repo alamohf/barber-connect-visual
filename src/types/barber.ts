@@ -7,6 +7,7 @@ export interface HaircutStyle {
   name: string;
   icon: string; // Nome do ícone Lucide
   description?: string;
+  imageData?: string; // Base64 da imagem customizada
 }
 
 export interface BeardStyle {
@@ -14,10 +15,19 @@ export interface BeardStyle {
   name: string;
   icon: string;
   description?: string;
+  imageData?: string; // Base64 da imagem customizada
+}
+
+export interface CustomStyle {
+  id: string;
+  name: string;
+  imageData?: string;
+  originalId: string;
+  type: 'haircut' | 'beard';
 }
 
 export type CuttingMethod = 'scissors' | 'machine';
-export type MachineHeight = '1cm' | '2cm' | '3cm';
+export type MachineHeight = '0.5' | '1.0' | '1.5' | '2' | '3' | '4';
 export type SideStyle = 'fade' | 'straight' | 'razor';
 export type FinishStyle = 'natural' | 'defined';
 export type BeardHeight = 'short' | 'medium' | 'long';
@@ -56,5 +66,30 @@ export const initialSelection: Selection = {
   beardDetails: {
     height: null,
     contour: null,
+  },
+};
+
+// Configuração de opções por tipo de estilo de corte
+export interface StyleConfig {
+  methods: CuttingMethod[];
+  sideStyles: SideStyle[];
+  finishStyles: FinishStyle[];
+}
+
+export const styleConfigs: Record<string, StyleConfig> = {
+  fade: {
+    methods: ['machine'],
+    sideStyles: ['straight', 'razor'],
+    finishStyles: ['defined'],
+  },
+  social: {
+    methods: ['scissors', 'machine'],
+    sideStyles: ['fade', 'straight', 'razor'],
+    finishStyles: ['natural', 'defined'],
+  },
+  default: {
+    methods: ['scissors', 'machine'],
+    sideStyles: ['fade', 'straight', 'razor'],
+    finishStyles: ['natural', 'defined'],
   },
 };

@@ -66,7 +66,6 @@ const BeardDetails = () => {
         <div className="container max-w-2xl mx-auto">
           <Button
             onClick={handleNext}
-            disabled={!isComplete}
             className="w-full h-14 text-lg font-semibold"
             size="lg"
           >

@@ -54,7 +54,7 @@ export function ServiceCard({
         {imageData ? (
           <div className={cn(
             'rounded-xl overflow-hidden',
-            size === 'large' ? 'h-20 w-20' : 'h-16 w-16'
+            size === 'large' ? 'h-40 w-40' : 'h-32 w-32'
           )}>
             <img
               src={imageData}

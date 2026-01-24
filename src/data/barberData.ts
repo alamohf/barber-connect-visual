@@ -1,4 +1,6 @@
 import { HaircutStyle, BeardStyle } from '@/types/barber';
+import teste from '@/images/teste.jpeg';
+import teste2 from '@/images/teste2.jpeg';
 
 export const haircutStyles: HaircutStyle[] = [
   {
@@ -79,8 +81,8 @@ export const beardStyles: BeardStyle[] = [
 ];
 
 export const cuttingMethods = [
-  { id: 'scissors', label: 'Tesoura', icon: 'Scissors' },
-  { id: 'machine', label: 'Máquina', icon: 'Zap' },
+  { id: 'scissors', label: 'Tesoura', icon: 'Scissors', backgroundImage: teste },
+  { id: 'machine', label: 'Máquina', icon: 'Zap', backgroundImage: teste2},
 ] as const;
 
 export const machineHeights = [

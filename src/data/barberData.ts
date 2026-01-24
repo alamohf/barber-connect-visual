@@ -98,6 +98,12 @@ export const sideStyles = [
   { id: 'razor', label: 'Navalhado', icon: 'Slash' },
 ] as const;
 
+export const fadeTypes = [
+  { id: 'high', label: 'High Fade', icon: 'ArrowUp', description: 'Degradê alto' },
+  { id: 'mid', label: 'Mid Fade', icon: 'Minus', description: 'Degradê médio' },
+  { id: 'low', label: 'Low Fade', icon: 'ArrowDown', description: 'Degradê baixo' },
+] as const;
+
 export const finishStyles = [
   { id: 'natural', label: 'Natural', icon: 'Leaf' },
   { id: 'defined', label: 'Marcado', icon: 'Target' },

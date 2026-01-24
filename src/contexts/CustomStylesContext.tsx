@@ -2,12 +2,15 @@ import React, { createContext, useContext, useState, useCallback, useEffect } fr
 import { CustomStyle, HaircutStyle, BeardStyle } from '@/types/barber';
 import { haircutStyles as defaultHaircutStyles, beardStyles as defaultBeardStyles } from '@/data/barberData';
 
+type CustomStyleType = 'haircut' | 'beard' | 'fadeType';
+
 interface CustomStylesContextType {
   customStyles: CustomStyle[];
   getHaircutStyles: () => HaircutStyle[];
   getBeardStyles: () => BeardStyle[];
-  updateStyle: (id: string, type: 'haircut' | 'beard', name: string, imageData?: string) => void;
-  resetStyle: (id: string, type: 'haircut' | 'beard') => void;
+  getFadeTypeCustom: (id: string) => { name: string; imageData?: string } | null;
+  updateStyle: (id: string, type: CustomStyleType, name: string, imageData?: string) => void;
+  resetStyle: (id: string, type: CustomStyleType) => void;
 }
 
 const CustomStylesContext = createContext<CustomStylesContextType | undefined>(undefined);
@@ -24,7 +27,7 @@ export function CustomStylesProvider({ children }: { children: React.ReactNode }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(customStyles));
   }, [customStyles]);
 
-  const updateStyle = useCallback((id: string, type: 'haircut' | 'beard', name: string, imageData?: string) => {
+  const updateStyle = useCallback((id: string, type: CustomStyleType, name: string, imageData?: string) => {
     setCustomStyles(prev => {
       const existingIndex = prev.findIndex(s => s.originalId === id && s.type === type);
       const newStyle: CustomStyle = {
@@ -44,9 +47,17 @@ export function CustomStylesProvider({ children }: { children: React.ReactNode }
     });
   }, []);
 
-  const resetStyle = useCallback((id: string, type: 'haircut' | 'beard') => {
+  const resetStyle = useCallback((id: string, type: CustomStyleType) => {
     setCustomStyles(prev => prev.filter(s => !(s.originalId === id && s.type === type)));
   }, []);
+
+  const getFadeTypeCustom = useCallback((id: string): { name: string; imageData?: string } | null => {
+    const custom = customStyles.find(c => c.originalId === id && c.type === 'fadeType');
+    if (custom) {
+      return { name: custom.name, imageData: custom.imageData };
+    }
+    return null;
+  }, [customStyles]);
 
   const getHaircutStyles = useCallback((): HaircutStyle[] => {
     return defaultHaircutStyles.map(style => {
@@ -81,6 +92,7 @@ export function CustomStylesProvider({ children }: { children: React.ReactNode }
       customStyles,
       getHaircutStyles,
       getBeardStyles,
+      getFadeTypeCustom,
       updateStyle,
       resetStyle,
     }}>

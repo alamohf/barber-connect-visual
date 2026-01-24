@@ -23,11 +23,12 @@ export interface CustomStyle {
   name: string;
   imageData?: string;
   originalId: string;
-  type: 'haircut' | 'beard';
+  type: 'haircut' | 'beard' | 'fadeType';
 }
 
 export type CuttingMethod = 'scissors' | 'machine';
 export type MachineHeight = '0.5' | '1.0' | '1.5' | '2' | '3' | '4';
+export type FadeType = 'high' | 'mid' | 'low';
 export type SideStyle = 'fade' | 'straight' | 'razor';
 export type FinishStyle = 'natural' | 'defined';
 export type BeardHeight = 'short' | 'medium' | 'long';
@@ -36,6 +37,7 @@ export type BeardContour = 'natural' | 'defined';
 export interface HaircutDetails {
   method: CuttingMethod | null;
   machineHeight: MachineHeight | null;
+  fadeType: FadeType | null;
   sideStyle: SideStyle | null;
   finish: FinishStyle | null;
 }
@@ -59,6 +61,7 @@ export const initialSelection: Selection = {
   haircutDetails: {
     method: null,
     machineHeight: null,
+    fadeType: null,
     sideStyle: null,
     finish: null,
   },

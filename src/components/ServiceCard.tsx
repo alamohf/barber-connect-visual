@@ -13,6 +13,7 @@ interface ServiceCardProps {
   onEdit?: () => void;
   size?: 'default' | 'large';
   editable?: boolean;
+  compact?: boolean;
 }
 
 export function ServiceCard({
@@ -25,6 +26,7 @@ export function ServiceCard({
   onEdit,
   size = 'default',
   editable = false,
+  compact = false,
 }: ServiceCardProps) {
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -44,7 +46,8 @@ export function ServiceCard({
       <button
         onClick={handleClick}
         className={cn(
-          'service-card w-full overflow-hidden',
+          'w-full overflow-hidden',
+          compact ? 'selection-button' : 'service-card',
           selected && 'selected',
           isAnimating && 'pulse-selection',
           size === 'large' && 'min-h-[200px] p-10'
@@ -53,8 +56,8 @@ export function ServiceCard({
       >
         {imageData ? (
           <div className={cn(
-            'rounded-2xl overflow-hidden mx-auto border-2 border-border',
-            size === 'large' ? 'h-28 w-28' : 'h-24 w-24'
+            'rounded-xl overflow-hidden mx-auto border-2 border-border',
+            compact ? 'h-16 w-16' : size === 'large' ? 'h-28 w-28' : 'h-24 w-24'
           )}>
             <img
               src={imageData}
@@ -67,19 +70,19 @@ export function ServiceCard({
             name={icon}
             className={cn(
               'transition-colors duration-200',
-              size === 'large' ? 'h-16 w-16' : 'h-12 w-12',
+              compact ? 'h-8 w-8' : size === 'large' ? 'h-16 w-16' : 'h-12 w-12',
               selected ? 'text-primary' : 'text-muted-foreground'
             )}
           />
         )}
         <span className={cn(
           'font-semibold text-center',
-          size === 'large' ? 'text-xl' : 'text-lg',
+          compact ? 'text-base' : size === 'large' ? 'text-xl' : 'text-lg',
           selected ? 'text-primary' : 'text-foreground'
         )}>
           {label}
         </span>
-        {description && (
+        {description && !compact && (
           <span className="text-sm text-muted-foreground text-center">
             {description}
           </span>

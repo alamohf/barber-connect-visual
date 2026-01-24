@@ -110,24 +110,23 @@ const HaircutDetails = () => {
         {/* Tipo de Degradê - só mostra para estilo Degradê */}
         {isFadeStyle && (
           <OptionSection title="Tipo de Degradê">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {fadeTypes.map(fade => {
-                const display = getFadeTypeDisplay(fade);
-                return (
-                  <ServiceCard
-                    key={fade.id}
-                    icon={fade.icon}
-                    label={display.name}
-                    description={fade.description}
-                    imageData={display.imageData}
-                    selected={haircutDetails.fadeType === fade.id}
-                    onClick={() => setHaircutDetails({ fadeType: fade.id as FadeType })}
-                    onEdit={() => setEditingFadeType(fade)}
-                    editable
-                  />
-                );
-              })}
-            </div>
+            {fadeTypes.map(fade => {
+              const display = getFadeTypeDisplay(fade);
+              return (
+                <ServiceCard
+                  key={fade.id}
+                  icon={fade.icon}
+                  label={display.name}
+                  description={fade.description}
+                  imageData={display.imageData}
+                  selected={haircutDetails.fadeType === fade.id}
+                  onClick={() => setHaircutDetails({ fadeType: fade.id as FadeType })}
+                  onEdit={() => setEditingFadeType(fade)}
+                  compact
+                  editable
+                />
+              );
+            })}
           </OptionSection>
         )}
 

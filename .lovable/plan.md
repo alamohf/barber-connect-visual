@@ -1,81 +1,123 @@
 
-## Plano: Corrigir Exibição das Opções na Tela de Confirmação
 
-### Problema Identificado
+## Plano: Adicionar Imagem do Corte na Tela de Confirmação
 
-A tela de confirmação não está exibindo as opções escolhidas pelo usuário. Analisando o código, identifiquei potenciais causas:
+### Objetivo
 
-1. **Estrutura do localStorage desatualizada**: Se o usuário tinha dados salvos antes da adição do campo `fadeType`, o objeto `haircutDetails` pode estar incompleto
-2. **Verificação condicional muito restritiva**: A condição `selection.haircutStyle && hasHaircut` pode estar falhando
-
-### Solução
-
-Adicionar validação e merge seguro dos dados do localStorage para garantir que todos os campos obrigatórios existam, e adicionar logs de debug para identificar o estado real.
+Exibir a(s) imagem(ns) do corte/barba escolhido(s) logo abaixo da pergunta "Este é o corte desejado?" para dar ao usuário uma confirmação visual clara antes de finalizar.
 
 ---
 
-### Alterações Necessárias
+### Estrutura Atual
+
+A tela de confirmação tem:
+1. Ícone de check verde
+2. Título: "Este é o corte desejado?"
+3. Subtítulo: "Revise as opções antes de confirmar"
+4. Lista de detalhes do corte
+
+Os estilos salvos em `selection.haircutStyle` e `selection.beardStyle` podem conter:
+- `imageData`: imagem customizada em Base64
+- `icon`: ícone Lucide (fallback quando não há imagem)
+
+---
+
+### Alterações
 
 | Arquivo | Alteração |
 |---------|-----------|
-| `src/contexts/SelectionContext.tsx` | Adicionar função de validação/merge para garantir estrutura correta ao carregar do localStorage |
-| `src/pages/Confirmation.tsx` | Adicionar fallback e mensagem quando não há seleções |
+| `src/pages/Confirmation.tsx` | Adicionar seção de preview das imagens entre a pergunta e os detalhes |
 
 ---
 
-### Detalhes Técnicos
+### Implementação
 
-**1. SelectionContext.tsx - Validar dados do localStorage (linhas 28-39)**
-
-Ao carregar do localStorage, fazer merge com `initialSelection` para garantir que todos os campos existam:
+**Adicionar após linha 64 (depois do subtítulo):**
 
 ```text
-const [selection, setSelection] = useState<Selection>(() => {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      // Merge com initialSelection para garantir estrutura completa
-      return {
-        ...initialSelection,
-        ...parsed,
-        haircutDetails: {
-          ...initialSelection.haircutDetails,
-          ...parsed.haircutDetails,
-        },
-        beardDetails: {
-          ...initialSelection.beardDetails,
-          ...parsed.beardDetails,
-        },
-      };
-    }
-  } catch (e) {
-    console.error('Erro ao recuperar seleção:', e);
-  }
-  return initialSelection;
-});
-```
-
-**2. Confirmation.tsx - Adicionar mensagem quando não há seleções**
-
-Adicionar uma mensagem informativa quando o usuário chega na confirmação sem ter feito seleções:
-
-```text
-{!hasHaircut && !hasBeard && (
-  <div className="text-center p-8">
-    <p className="text-muted-foreground">
-      Nenhuma seleção encontrada. 
-      <br />
-      Por favor, volte e escolha seu corte.
-    </p>
-  </div>
-)}
+{/* Preview das imagens */}
+<div className="flex justify-center gap-4 mt-6">
+  {hasHaircut && selection.haircutStyle && (
+    <div className="text-center">
+      <div className="w-28 h-28 rounded-2xl border-2 border-primary overflow-hidden bg-muted mx-auto">
+        {selection.haircutStyle.imageData ? (
+          <img 
+            src={selection.haircutStyle.imageData} 
+            alt={selection.haircutStyle.name}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <DynamicIcon name={selection.haircutStyle.icon} className="h-10 w-10 text-muted-foreground" />
+          </div>
+        )}
+      </div>
+      <p className="text-sm font-medium mt-2">{selection.haircutStyle.name}</p>
+    </div>
+  )}
+  
+  {hasBeard && selection.beardStyle && (
+    <div className="text-center">
+      <div className="w-28 h-28 rounded-2xl border-2 border-primary overflow-hidden bg-muted mx-auto">
+        {selection.beardStyle.imageData ? (
+          <img 
+            src={selection.beardStyle.imageData} 
+            alt={selection.beardStyle.name}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <DynamicIcon name={selection.beardStyle.icon} className="h-10 w-10 text-muted-foreground" />
+          </div>
+        )}
+      </div>
+      <p className="text-sm font-medium mt-2">{selection.beardStyle.name}</p>
+    </div>
+  )}
+</div>
 ```
 
 ---
 
-### Resultado Esperado
+### Importação Necessária
 
-1. Dados antigos do localStorage serão corrigidos automaticamente com a estrutura completa
-2. Se por algum motivo não houver seleções, o usuário verá uma mensagem clara
-3. As opções escolhidas (estilo, método, altura, tipo de degradê, etc.) aparecerão corretamente no resumo
+Adicionar import do `DynamicIcon`:
+```text
+import { DynamicIcon } from '@/components/DynamicIcon';
+```
+
+---
+
+### Resultado Visual
+
+```text
+┌─────────────────────────────────────┐
+│           ✓ (ícone verde)           │
+│                                     │
+│    Este é o corte desejado?         │
+│   Revise as opções antes de...      │
+│                                     │
+│  ┌──────────┐    ┌──────────┐       │
+│  │  [FOTO]  │    │  [FOTO]  │       │
+│  │  Cabelo  │    │  Barba   │       │
+│  └──────────┘    └──────────┘       │
+│     Degradê        Cavanhaque       │
+│                                     │
+│  ─────────────────────────────────  │
+│  CABELO                             │
+│  • Estilo: Degradê                  │
+│  • Método: Máquina                  │
+│  ...                                │
+└─────────────────────────────────────┘
+```
+
+---
+
+### Comportamentos
+
+1. **Com imagem customizada**: Exibe a foto que o usuário escolheu/fez upload
+2. **Sem imagem**: Exibe o ícone do estilo como fallback
+3. **Apenas cabelo**: Mostra só a imagem do cabelo (centralizada)
+4. **Apenas barba**: Mostra só a imagem da barba (centralizada)
+5. **Cabelo + barba**: Mostra ambas as imagens lado a lado
+

@@ -44,7 +44,7 @@ export function ServiceCard({
       <button
         onClick={handleClick}
         className={cn(
-          'service-card w-full',
+          'service-card w-full overflow-hidden',
           selected && 'selected',
           isAnimating && 'pulse-selection',
           size === 'large' && 'min-h-[200px] p-10'
@@ -53,8 +53,8 @@ export function ServiceCard({
       >
         {imageData ? (
           <div className={cn(
-            'rounded-xl overflow-hidden',
-            size === 'large' ? 'h-40 w-40' : 'h-32 w-32'
+            'rounded-2xl overflow-hidden mx-auto border-2 border-border',
+            size === 'large' ? 'h-28 w-28' : 'h-24 w-24'
           )}>
             <img
               src={imageData}

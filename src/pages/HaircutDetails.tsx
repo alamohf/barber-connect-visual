@@ -1,27 +1,35 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/PageHeader';
 import { OptionSection } from '@/components/OptionSection';
 import { OptionButton } from '@/components/OptionButton';
+import { ServiceCard } from '@/components/ServiceCard';
+import { StyleEditModal } from '@/components/StyleEditModal';
 import { Button } from '@/components/ui/button';
 import { useSelection } from '@/contexts/SelectionContext';
+import { useCustomStyles } from '@/contexts/CustomStylesContext';
 import { 
   cuttingMethods, 
   machineHeights, 
   sideStyles, 
-  finishStyles 
+  finishStyles,
+  fadeTypes
 } from '@/data/barberData';
-import { styleConfigs, CuttingMethod, SideStyle, FinishStyle } from '@/types/barber';
+import { styleConfigs, CuttingMethod, SideStyle, FinishStyle, FadeType } from '@/types/barber';
 import { ArrowRight } from 'lucide-react';
 
 const HaircutDetails = () => {
   const navigate = useNavigate();
   const { selection, setHaircutDetails } = useSelection();
+  const { getFadeTypeCustom, updateStyle, resetStyle } = useCustomStyles();
   const { haircutDetails, haircutStyle } = selection;
+
+  const [editingFadeType, setEditingFadeType] = useState<typeof fadeTypes[number] | null>(null);
 
   // Pega a configuração baseada no estilo selecionado
   const styleId = haircutStyle?.id || 'default';
   const config = styleConfigs[styleId] || styleConfigs.default;
+  const isFadeStyle = styleId === 'fade';
 
   // Filtra as opções baseado na configuração do estilo
   const availableMethods = cuttingMethods.filter(m => 
@@ -62,10 +70,33 @@ const HaircutDetails = () => {
     return { current: 2, total: 3 };
   };
 
+  const handleSaveFadeType = (name: string, imageData?: string) => {
+    if (editingFadeType) {
+      updateStyle(editingFadeType.id, 'fadeType', name, imageData);
+      setEditingFadeType(null);
+    }
+  };
+
+  const handleResetFadeType = () => {
+    if (editingFadeType) {
+      resetStyle(editingFadeType.id, 'fadeType');
+      setEditingFadeType(null);
+    }
+  };
+
+  const getFadeTypeDisplay = (fade: typeof fadeTypes[number]) => {
+    const custom = getFadeTypeCustom(fade.id);
+    return {
+      name: custom?.name || fade.label,
+      imageData: custom?.imageData,
+    };
+  };
+
   const isComplete = 
     haircutDetails.method && 
     haircutDetails.sideStyle && 
-    haircutDetails.finish;
+    haircutDetails.finish &&
+    (!isFadeStyle || haircutDetails.fadeType);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -76,6 +107,30 @@ const HaircutDetails = () => {
       />
 
       <main className="flex-1 container max-w-2xl mx-auto px-4 py-6 space-y-8">
+        {/* Tipo de Degradê - só mostra para estilo Degradê */}
+        {isFadeStyle && (
+          <OptionSection title="Tipo de Degradê">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {fadeTypes.map(fade => {
+                const display = getFadeTypeDisplay(fade);
+                return (
+                  <ServiceCard
+                    key={fade.id}
+                    icon={fade.icon}
+                    label={display.name}
+                    description={fade.description}
+                    imageData={display.imageData}
+                    selected={haircutDetails.fadeType === fade.id}
+                    onClick={() => setHaircutDetails({ fadeType: fade.id as FadeType })}
+                    onEdit={() => setEditingFadeType(fade)}
+                    editable
+                  />
+                );
+              })}
+            </div>
+          </OptionSection>
+        )}
+
         {/* Método de Corte - só mostra se houver mais de uma opção */}
         {availableMethods.length > 1 && (
           <OptionSection title="Método de Corte">
@@ -167,6 +222,19 @@ const HaircutDetails = () => {
           </Button>
         </div>
       </div>
+
+      {/* Modal de Edição de Tipo de Degradê */}
+      {editingFadeType && (
+        <StyleEditModal
+          isOpen={!!editingFadeType}
+          onClose={() => setEditingFadeType(null)}
+          onSave={handleSaveFadeType}
+          onReset={handleResetFadeType}
+          styleName={getFadeTypeDisplay(editingFadeType).name}
+          currentImage={getFadeTypeDisplay(editingFadeType).imageData}
+          styleIcon={editingFadeType.icon}
+        />
+      )}
     </div>
   );
 };

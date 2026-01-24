@@ -9,6 +9,7 @@ import {
   machineHeights, 
   sideStyles, 
   finishStyles,
+  fadeTypes,
   beardHeights,
   beardContours 
 } from '@/data/barberData';
@@ -87,6 +88,13 @@ const Confirmation = () => {
                       icon="Ruler"
                       label="Altura"
                       value={getLabel(machineHeights, selection.haircutDetails.machineHeight)}
+                    />
+                  )}
+                  {selection.haircutStyle?.id === 'fade' && selection.haircutDetails.fadeType && (
+                    <SummaryItem
+                      icon="TrendingDown"
+                      label="Tipo de Degradê"
+                      value={getLabel(fadeTypes, selection.haircutDetails.fadeType)}
                     />
                   )}
                   <SummaryItem

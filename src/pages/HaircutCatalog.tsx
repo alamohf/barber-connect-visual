@@ -63,6 +63,7 @@ const HaircutCatalog = () => {
                 icon={style.icon}
                 label={style.name}
                 description={style.description}
+                defaultImage={style.defaultImage}
                 imageData={style.imageData}
                 selected={selection.haircutStyle?.id === style.id}
                 onClick={() => handleSelect(style)}
@@ -80,7 +81,7 @@ const HaircutCatalog = () => {
           onClose={() => setEditingStyle(null)}
           styleName={editingStyle.name}
           styleIcon={editingStyle.icon}
-          currentImage={editingStyle.imageData}
+          currentImage={editingStyle.imageData || editingStyle.defaultImage}
           onSave={handleEditSave}
           onReset={handleEditReset}
         />

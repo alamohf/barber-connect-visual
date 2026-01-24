@@ -69,9 +69,9 @@ const Confirmation = () => {
             {hasHaircut && selection.haircutStyle && (
               <div className="text-center">
               <div className="w-36 h-36 rounded-2xl border-2 border-primary overflow-hidden bg-muted mx-auto">
-                  {selection.haircutStyle.imageData ? (
+                  {(selection.haircutStyle.imageData || selection.haircutStyle.defaultImage) ? (
                     <img 
-                      src={selection.haircutStyle.imageData} 
+                      src={selection.haircutStyle.imageData || selection.haircutStyle.defaultImage} 
                       alt={selection.haircutStyle.name}
                       className="w-full h-full object-cover"
                     />
@@ -88,9 +88,9 @@ const Confirmation = () => {
             {hasBeard && selection.beardStyle && (
               <div className="text-center">
               <div className="w-36 h-36 rounded-2xl border-2 border-primary overflow-hidden bg-muted mx-auto">
-                  {selection.beardStyle.imageData ? (
+                  {(selection.beardStyle.imageData || selection.beardStyle.defaultImage) ? (
                     <img 
-                      src={selection.beardStyle.imageData} 
+                      src={selection.beardStyle.imageData || selection.beardStyle.defaultImage} 
                       alt={selection.beardStyle.name}
                       className="w-full h-full object-cover"
                     />

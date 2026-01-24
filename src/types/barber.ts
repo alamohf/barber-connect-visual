@@ -7,7 +7,8 @@ export interface HaircutStyle {
   name: string;
   icon: string; // Nome do ícone Lucide
   description?: string;
-  imageData?: string; // Base64 da imagem customizada
+  defaultImage?: string; // URL/path da imagem padrão (será carregada via API no futuro)
+  imageData?: string; // Base64 da imagem customizada pelo usuário
 }
 
 export interface BeardStyle {
@@ -15,7 +16,8 @@ export interface BeardStyle {
   name: string;
   icon: string;
   description?: string;
-  imageData?: string; // Base64 da imagem customizada
+  defaultImage?: string; // URL/path da imagem padrão (será carregada via API no futuro)
+  imageData?: string; // Base64 da imagem customizada pelo usuário
 }
 
 export interface CustomStyle {

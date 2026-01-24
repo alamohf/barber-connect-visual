@@ -1,61 +1,81 @@
 
-
-## Plano: Igualar Layout dos Cards de Tipo de Degradê aos Cards de Altura da Máquina
+## Plano: Corrigir Exibição das Opções na Tela de Confirmação
 
 ### Problema Identificado
 
-Os cards de "Tipo de Degradê" estão usando um layout diferente:
-- **Atualmente**: `ServiceCard` dentro de um grid customizado `grid-cols-1 sm:grid-cols-3`
-- **Esperado**: Mesmo layout dos cards de "Altura da Máquina" que usam o grid padrão do `OptionSection` (`grid-cols-2 sm:grid-cols-3 gap-3`)
+A tela de confirmação não está exibindo as opções escolhidas pelo usuário. Analisando o código, identifiquei potenciais causas:
 
----
+1. **Estrutura do localStorage desatualizada**: Se o usuário tinha dados salvos antes da adição do campo `fadeType`, o objeto `haircutDetails` pode estar incompleto
+2. **Verificação condicional muito restritiva**: A condição `selection.haircutStyle && hasHaircut` pode estar falhando
 
 ### Solução
 
-Modificar o código para que os cards de fade sigam exatamente o mesmo padrão visual dos outros cards, removendo o grid customizado e usando diretamente o `OptionSection` com os `ServiceCard` dentro.
+Adicionar validação e merge seguro dos dados do localStorage para garantir que todos os campos obrigatórios existam, e adicionar logs de debug para identificar o estado real.
 
 ---
 
-### Alterações
+### Alterações Necessárias
 
 | Arquivo | Alteração |
 |---------|-----------|
-| `src/pages/HaircutDetails.tsx` | Remover o `<div>` com grid customizado e colocar os `ServiceCard` diretamente dentro do `OptionSection` |
-| `src/components/ServiceCard.tsx` | Ajustar as classes para que o card tenha o mesmo tamanho visual do `OptionButton` (usando classes similares a `.selection-button`) |
+| `src/contexts/SelectionContext.tsx` | Adicionar função de validação/merge para garantir estrutura correta ao carregar do localStorage |
+| `src/pages/Confirmation.tsx` | Adicionar fallback e mensagem quando não há seleções |
 
 ---
 
 ### Detalhes Técnicos
 
-**1. HaircutDetails.tsx - Linha 111-131:**
+**1. SelectionContext.tsx - Validar dados do localStorage (linhas 28-39)**
+
+Ao carregar do localStorage, fazer merge com `initialSelection` para garantir que todos os campos existam:
 
 ```text
-// ANTES (com div customizado)
-<OptionSection title="Tipo de Degradê">
-  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-    {fadeTypes.map(fade => (
-      <ServiceCard ... />
-    ))}
-  </div>
-</OptionSection>
-
-// DEPOIS (sem div, direto no OptionSection)
-<OptionSection title="Tipo de Degradê">
-  {fadeTypes.map(fade => (
-    <ServiceCard ... />
-  ))}
-</OptionSection>
+const [selection, setSelection] = useState<Selection>(() => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      // Merge com initialSelection para garantir estrutura completa
+      return {
+        ...initialSelection,
+        ...parsed,
+        haircutDetails: {
+          ...initialSelection.haircutDetails,
+          ...parsed.haircutDetails,
+        },
+        beardDetails: {
+          ...initialSelection.beardDetails,
+          ...parsed.beardDetails,
+        },
+      };
+    }
+  } catch (e) {
+    console.error('Erro ao recuperar seleção:', e);
+  }
+  return initialSelection;
+});
 ```
 
-**2. ServiceCard.tsx - Ajustar tamanhos:**
+**2. Confirmation.tsx - Adicionar mensagem quando não há seleções**
 
-O `ServiceCard` precisa se comportar como um `selection-button` quando usado nos detalhes, mas ainda ser grande quando usado na tela inicial. Vamos:
-- Adicionar uma prop `compact` para usar o estilo menor (como `selection-button`)
-- Quando `compact=true`, usar `p-6` ao invés de `p-8`, e ajustar tamanho da imagem
+Adicionar uma mensagem informativa quando o usuário chega na confirmação sem ter feito seleções:
+
+```text
+{!hasHaircut && !hasBeard && (
+  <div className="text-center p-8">
+    <p className="text-muted-foreground">
+      Nenhuma seleção encontrada. 
+      <br />
+      Por favor, volte e escolha seu corte.
+    </p>
+  </div>
+)}
+```
 
 ---
 
 ### Resultado Esperado
 
-Os cards de "High Fade", "Mid Fade" e "Low Fade" terão exatamente o mesmo tamanho e espaçamento dos cards de "Altura da Máquina", mantendo a consistência visual em toda a tela.
-
+1. Dados antigos do localStorage serão corrigidos automaticamente com a estrutura completa
+2. Se por algum motivo não houver seleções, o usuário verá uma mensagem clara
+3. As opções escolhidas (estilo, método, altura, tipo de degradê, etc.) aparecerão corretamente no resumo

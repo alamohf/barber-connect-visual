@@ -107,6 +107,19 @@
     @apply border-primary bg-secondary shadow-md;
   }
 
+  .selection-button.has-bg {
+    @apply relative overflow-hidden;
+  }
+
+  .selection-button.has-bg::before {
+    content: '';
+    @apply absolute inset-0 bg-black/40;
+  }
+
+  /* .selection-button.has-bg > * {
+    @apply relative z-10;
+  } */
+
   /* Card de serviço com ícone grande */
   .service-card {
     @apply flex flex-col items-center justify-center gap-4 p-8 rounded-3xl

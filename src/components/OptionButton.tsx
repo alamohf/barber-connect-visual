@@ -8,6 +8,7 @@ interface OptionButtonProps {
   selected?: boolean;
   onClick: () => void;
   fullWidth?: boolean;
+  backgroundImage?: string;
 }
 
 export function OptionButton({
@@ -16,6 +17,7 @@ export function OptionButton({
   selected = false,
   onClick,
   fullWidth = false,
+  backgroundImage,
 }: OptionButtonProps) {
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -28,13 +30,24 @@ export function OptionButton({
   return (
     <button
       onClick={handleClick}
+      aria-pressed={selected}
+      style={
+        backgroundImage
+          ? {
+              backgroundImage: `url(${backgroundImage})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundRepeat: 'no-repeat',
+            }
+          : undefined
+      }
       className={cn(
         'selection-button',
         selected && 'selected',
         isAnimating && 'pulse-selection',
-        fullWidth && 'w-full'
+        fullWidth && 'w-full',
+        backgroundImage && 'has-bg'
       )}
-      aria-pressed={selected}
     >
       <DynamicIcon
         name={icon}
@@ -43,10 +56,13 @@ export function OptionButton({
           selected ? 'text-primary' : 'text-muted-foreground'
         )}
       />
-      <span className={cn(
-        'text-base font-medium text-center',
-        selected ? 'text-primary' : 'text-foreground'
-      )}>
+
+      <span
+        className={cn(
+          'text-base font-medium text-center',
+          selected ? 'text-primary' : 'text-foreground'
+        )}
+      >
         {label}
       </span>
     </button>

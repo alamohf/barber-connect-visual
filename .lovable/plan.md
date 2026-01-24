@@ -1,10 +1,26 @@
 
 
-## Plano: Permitir Avançar Sem Selecionar Todas as Opções
+## Plano: Adicionar Imagens Padrão nos Estilos de Corte e Barba
 
 ### Objetivo
 
-Remover a obrigatoriedade de selecionar todas as opções nos detalhes do corte e da barba, permitindo que o usuário avance mesmo sem completar todas as escolhas.
+Adicionar um campo `defaultImage` em cada estilo de corte e barba que conterá a URL/path da imagem padrão. O usuário poderá customizar a imagem, mas sempre haverá um fallback para a imagem padrão original. No futuro, essas imagens serão carregadas via API.
+
+---
+
+### Arquitetura
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│                    Fluxo de Imagens                         │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│  1. Imagem Customizada (customStyles) → Prioridade máxima   │
+│  2. Imagem Padrão (defaultImage)      → Fallback            │
+│  3. Ícone Lucide (icon)               → Último fallback     │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+```
 
 ---
 
@@ -12,71 +28,162 @@ Remover a obrigatoriedade de selecionar todas as opções nos detalhes do corte 
 
 | Arquivo | Alteração |
 |---------|-----------|
-| `src/pages/HaircutDetails.tsx` | Remover a condição `disabled={!isComplete}` do botão |
-| `src/pages/BeardDetails.tsx` | Remover a condição `disabled={!isComplete}` do botão |
+| `src/types/barber.ts` | Adicionar campo `defaultImage?: string` nas interfaces |
+| `src/data/barberData.ts` | Adicionar URLs das imagens padrão em cada estilo |
+| `src/contexts/CustomStylesContext.tsx` | Preservar `defaultImage` ao mesclar com customizações |
+| `src/components/ServiceCard.tsx` | Usar `defaultImage` como fallback antes do ícone |
 
 ---
 
 ### Detalhes Técnicos
 
-**1. HaircutDetails.tsx - Linha 215**
+**1. src/types/barber.ts**
 
-Remover a propriedade `disabled`:
-
-```text
-// Antes:
-<Button
-  onClick={handleNext}
-  disabled={!isComplete}
-  className="w-full h-14 text-lg font-semibold"
-  size="lg"
->
-
-// Depois:
-<Button
-  onClick={handleNext}
-  className="w-full h-14 text-lg font-semibold"
-  size="lg"
->
-```
-
-A variável `isComplete` (linhas 95-99) pode ser mantida ou removida, já que não será mais utilizada.
-
-**2. BeardDetails.tsx - Linha 69**
-
-Remover a propriedade `disabled`:
+Adicionar campo `defaultImage` nas interfaces:
 
 ```text
-// Antes:
-<Button
-  onClick={handleNext}
-  disabled={!isComplete}
-  className="w-full h-14 text-lg font-semibold"
-  size="lg"
->
+export interface HaircutStyle {
+  id: string;
+  name: string;
+  icon: string;
+  description?: string;
+  defaultImage?: string;  // ← NOVO: URL/path da imagem padrão
+  imageData?: string;     // Imagem customizada pelo usuário
+}
 
-// Depois:
-<Button
-  onClick={handleNext}
-  className="w-full h-14 text-lg font-semibold"
-  size="lg"
->
+export interface BeardStyle {
+  id: string;
+  name: string;
+  icon: string;
+  description?: string;
+  defaultImage?: string;  // ← NOVO: URL/path da imagem padrão
+  imageData?: string;     // Imagem customizada pelo usuário
+}
 ```
 
-A variável `isComplete` (linha 26) pode ser mantida ou removida.
+**2. src/data/barberData.ts**
+
+Adicionar imagens padrão (placeholder por enquanto, será substituído por URLs reais ou API):
+
+```text
+export const haircutStyles: HaircutStyle[] = [
+  {
+    id: 'fade',
+    name: 'Degradê',
+    icon: 'TrendingDown',
+    description: 'Corte com transição suave',
+    defaultImage: '/images/haircuts/fade.jpg',  // ← NOVO
+  },
+  // ... demais estilos
+];
+
+export const beardStyles: BeardStyle[] = [
+  {
+    id: 'full',
+    name: 'Barba Cheia',
+    icon: 'Square',
+    description: 'Barba completa e volumosa',
+    defaultImage: '/images/beards/full.jpg',  // ← NOVO
+  },
+  // ... demais estilos
+];
+```
+
+**3. src/contexts/CustomStylesContext.tsx**
+
+Atualizar `getHaircutStyles` e `getBeardStyles` para preservar `defaultImage`:
+
+```text
+const getHaircutStyles = useCallback((): HaircutStyle[] => {
+  return defaultHaircutStyles.map(style => {
+    const custom = customStyles.find(c => c.originalId === style.id && c.type === 'haircut');
+    if (custom) {
+      return {
+        ...style,  // Mantém defaultImage do original
+        name: custom.name,
+        imageData: custom.imageData,
+      };
+    }
+    return style;
+  });
+}, [customStyles]);
+```
+
+**4. src/components/ServiceCard.tsx**
+
+Atualizar lógica de renderização para usar a hierarquia de imagens:
+
+```text
+// Hierarquia: imageData (custom) → defaultImage → icon
+const displayImage = imageData || defaultImage;
+
+{displayImage ? (
+  <div className="rounded-xl overflow-hidden ...">
+    <img src={displayImage} alt={label} ... />
+  </div>
+) : (
+  <DynamicIcon name={icon} ... />
+)}
+```
+
+**5. Criar pasta para imagens**
+
+Criar estrutura de pastas em `public/`:
+
+```text
+public/
+├── images/
+│   ├── haircuts/
+│   │   ├── fade.jpg
+│   │   ├── social.jpg
+│   │   ├── undercut.jpg
+│   │   ├── buzz.jpg
+│   │   ├── pompadour.jpg
+│   │   └── crew.jpg
+│   └── beards/
+│       ├── full.jpg
+│       ├── designed.jpg
+│       ├── goatee.jpg
+│       ├── fade-beard.jpg
+│       ├── stubble.jpg
+│       └── clean.jpg
+```
 
 ---
 
-### Comportamento Após Alteração
+### Preparação para API (Futuro)
 
-1. O botão "Continuar" estará sempre habilitado nas páginas de detalhes
-2. O usuário poderá avançar mesmo sem escolher método, altura, laterais, acabamento, etc.
-3. Na tela de confirmação, serão exibidas apenas as opções que o usuário efetivamente selecionou
-4. O barbeiro verá apenas as preferências que foram escolhidas
+A estrutura já estará preparada para carregar imagens via API. Bastará:
+
+1. Criar um hook `useStyles` que busca os estilos da API
+2. A API retornará os estilos com URLs das imagens
+3. Substituir as importações estáticas pelo hook
+
+```text
+// Futuro: src/hooks/useStyles.ts
+export function useStyles() {
+  const { data: haircutStyles } = useQuery({
+    queryKey: ['haircut-styles'],
+    queryFn: () => fetch('/api/styles/haircuts').then(r => r.json())
+  });
+  
+  return { haircutStyles, beardStyles };
+}
+```
 
 ---
 
-### Consideração
+### Comportamento Final
 
-Na tela de confirmação, as opções não selecionadas simplesmente não aparecerão no resumo, já que o código atual só exibe valores que existem. Isso já está funcionando corretamente.
+1. **Sem customização**: Exibe `defaultImage` (imagem padrão do sistema)
+2. **Com customização**: Exibe `imageData` (imagem do usuário)
+3. **Reset**: Volta a exibir `defaultImage`
+4. **Sem nenhuma imagem**: Fallback para ícone Lucide
+
+---
+
+### Próximos Passos (Após Aprovação)
+
+1. Você precisará fornecer as imagens para os estilos (pode fazer upload aqui no chat)
+2. Ou posso usar imagens placeholder até você ter as imagens finais
 

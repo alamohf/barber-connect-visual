@@ -210,9 +210,8 @@ const HaircutDetails = () => {
       {/* Botão Continuar */}
       <div className="sticky bottom-0 p-4 bg-background/95 backdrop-blur-sm border-t border-border safe-bottom">
         <div className="container max-w-2xl mx-auto">
-          <Button
+        <Button
             onClick={handleNext}
-            disabled={!isComplete}
             className="w-full h-14 text-lg font-semibold"
             size="lg"
           >

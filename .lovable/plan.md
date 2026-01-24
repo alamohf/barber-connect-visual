@@ -1,85 +1,76 @@
 
 
-## Plano: Adicionar Opções de Tipo de Degradê (High, Mid, Low Fade) com Fotos
+## Plano: Corrigir Layout dos Cards de Tipo de Degradê
 
-### Resumo
+### Problema
 
-Adicionar uma nova seção de "Tipo de Degradê" na tela de detalhes do corte quando o estilo Degradê for selecionado. Esta seção terá 3 opções (High Fade, Mid Fade, Low Fade) que podem ser personalizadas com fotos pelo barbeiro.
-
----
-
-### 1. Novo Campo: Tipo de Degradê
-
-**Opções disponíveis:**
-- **High Fade** - Degradê alto (começa mais acima na cabeça)
-- **Mid Fade** - Degradê médio (altura padrão)
-- **Low Fade** - Degradê baixo (começa mais perto da orelha)
-
-Cada opção terá:
-- Ícone padrão
-- Possibilidade de adicionar foto personalizada
-- Possibilidade de editar o nome
+Os cards de "Tipo de Degradê" estão exibindo as imagens de forma incorreta:
+- Imagens ultrapassando os limites do card
+- Desalinhamento vertical (imagens ficam "flutuando" acima do card)
+- Botão de edição mal posicionado sobre a imagem
 
 ---
 
-### 2. Arquivos a Serem Modificados
+### Solução
+
+Ajustar o componente `ServiceCard` para que as imagens fiquem corretamente contidas e centralizadas dentro dos cards.
+
+---
+
+### Alterações no ServiceCard.tsx
+
+**1. Adicionar overflow-hidden ao container do card:**
+O card precisa ter `overflow-hidden` para garantir que a imagem não ultrapasse seus limites.
+
+**2. Reduzir tamanho da imagem para caber melhor no card:**
+- Alterar de `h-32 w-32` para `h-24 w-24` no tamanho padrão
+- Manter proporção adequada com o restante do card
+
+**3. Garantir alinhamento central:**
+- Adicionar `mx-auto` para centralizar horizontalmente
+- Ajustar o `border-radius` da imagem para combinar com o design
+
+**4. Posicionar botão de edição corretamente:**
+- Manter no canto superior direito, mas garantir que não sobreponha a imagem de forma estranha
+
+---
+
+### Arquivo a ser modificado
 
 | Arquivo | Alteração |
 |---------|-----------|
-| `src/types/barber.ts` | Adicionar tipo `FadeType` e campo `fadeType` em `HaircutDetails` |
-| `src/data/barberData.ts` | Adicionar array `fadeTypes` com as 3 opções |
-| `src/contexts/CustomStylesContext.tsx` | Adicionar suporte para customização de opções de fade |
-| `src/pages/HaircutDetails.tsx` | Adicionar seção de Tipo de Degradê com cards editáveis |
-| `src/contexts/SelectionContext.tsx` | Incluir `fadeType` no `initialSelection` |
-| `src/pages/Confirmation.tsx` | Exibir o tipo de fade selecionado |
+| `src/components/ServiceCard.tsx` | Ajustar classes CSS para imagem e container |
 
 ---
 
-### 3. Detalhes Técnicos
+### Antes vs Depois
 
-**Novo tipo:**
+**Antes:**
+- Imagem: `h-32 w-32` sem controle de overflow
+- Card: Sem `overflow-hidden`
+
+**Depois:**
+- Imagem: `h-24 w-24` com `object-cover` e borda arredondada
+- Card: Com `overflow-hidden` para conter a imagem
+- Melhor proporção entre imagem, texto e espaçamento
+
+---
+
+### Código Esperado
+
+A alteração principal será no container da imagem:
+
 ```text
-FadeType = 'high' | 'mid' | 'low'
+// Antes
+<div className="rounded-xl overflow-hidden h-32 w-32">
+  <img src={imageData} className="w-full h-full object-cover" />
+</div>
+
+// Depois  
+<div className="rounded-2xl overflow-hidden h-24 w-24 mx-auto border-2 border-border">
+  <img src={imageData} className="w-full h-full object-cover" />
+</div>
 ```
 
-**Novo dado em barberData:**
-```text
-fadeTypes = [
-  { id: 'high', label: 'High Fade', icon: 'ArrowUp', description: 'Degradê alto' },
-  { id: 'mid', label: 'Mid Fade', icon: 'Minus', description: 'Degradê médio' },
-  { id: 'low', label: 'Low Fade', icon: 'ArrowDown', description: 'Degradê baixo' }
-]
-```
-
-**Estrutura de customização:**
-- Reutilizar o sistema já existente em `CustomStylesContext`
-- Adicionar tipo `'fadeType'` para diferenciar das customizações de estilos de corte/barba
-
----
-
-### 4. Fluxo de Uso
-
-1. Cliente seleciona estilo **Degradê** no catálogo
-2. Na tela de detalhes, aparece a seção **"Tipo de Degradê"**
-3. Exibe 3 cards: High Fade, Mid Fade, Low Fade
-4. Cada card tem botão de editar (lápis) para o barbeiro personalizar
-5. Ao clicar em editar, abre modal para trocar nome e/ou adicionar foto
-6. Cliente escolhe uma das opções
-7. Continua o fluxo normal (altura da máquina, etc.)
-
----
-
-### 5. Componente de Card Editável
-
-Será criado um componente híbrido que combina:
-- Funcionalidade de seleção (como OptionButton)
-- Funcionalidade de edição com foto (como ServiceCard)
-
-Isso permite que os cards de fade tenham imagens maiores e sejam editáveis.
-
----
-
-### 6. Validação
-
-O campo `fadeType` será obrigatório para completar o fluxo quando o estilo selecionado for Degradê. O botão "Continuar" só será habilitado quando todas as seleções obrigatórias estiverem completas.
+E no card principal, adicionar `overflow-hidden` ao button.
 

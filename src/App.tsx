@@ -13,6 +13,7 @@ import BeardDetails from "./pages/BeardDetails";
 import Confirmation from "./pages/Confirmation";
 import BarberView from "./pages/BarberView";
 import NotFound from "./pages/NotFound";
+import { BancadaVisualPage } from "@/features/bancada-visual";
 
 const queryClient = new QueryClient();
 
@@ -32,6 +33,7 @@ const App = () => (
               <Route path="/beard/details" element={<BeardDetails />} />
               <Route path="/confirmation" element={<Confirmation />} />
               <Route path="/barber-view" element={<BarberView />} />
+              <Route path="/atendimento-visual" element={<BancadaVisualPage />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

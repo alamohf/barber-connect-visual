@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Monitor } from "lucide-react";
 import { useCustomStyles } from "@/contexts/CustomStylesContext";
-import { calcular } from "./pricing";
+import { BARBA_OPCOES, calcular, fotoBarba } from "./pricing";
 import { DEFAULT_SELECTION, type BancadaSelection, type StepId } from "./types";
 import { StepBarba, StepLaterais, StepTopo } from "./components/Steps";
 import { StepTabs } from "./components/StepTabs";
@@ -24,6 +24,14 @@ const BancadaVisualPage = () => {
     return (id: string) => styles.find((s) => s.id === id)?.name ?? id;
   }, [getHaircutStyles]);
   const estiloAtual = getHaircutStyles().find((s) => s.id === sel.estiloTopoId);
+  // Foto do painel por passo: perfil nas laterais (passo 2) e a barba escolhida (passo 3).
+  const barbaAtual = BARBA_OPCOES.find((b) => b.id === sel.barba);
+  const fotoDoPasso =
+    step === 2 && !estiloAtual?.imageData
+      ? { src: `/images/haircuts/${sel.estiloTopoId}-lateral.jpg`, alt: `Foto de perfil do corte ${estiloAtual?.name ?? ""}` }
+      : step === 3
+        ? { src: fotoBarba(sel.barba), alt: `Foto da barba ${barbaAtual?.titulo ?? ""}` }
+        : undefined;
   const calculo = useMemo(() => calcular(sel, nomeEstilo), [sel, nomeEstilo]);
 
   const patch = (p: Partial<BancadaSelection>) =>
@@ -98,6 +106,7 @@ const BancadaVisualPage = () => {
             sel={sel}
             estiloNome={nomeEstilo(sel.estiloTopoId)}
             foto={estiloAtual?.imageData || estiloAtual?.defaultImage}
+            fotoPasso={fotoDoPasso}
             className="order-first lg:order-none lg:col-start-2 lg:row-start-1 lg:sticky lg:top-6"
           />
         </div>

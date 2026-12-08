@@ -1,5 +1,5 @@
 import type {
-  AcabamentoPezinho, AlturaTopo, BancadaSelection, BarbaOpcao,
+  AcabamentoPezinho, AlturaTopo, BancadaSelection, BarbaOpcao, SobrancelhaEstilo,
   CalculoResultado, ItemDetalhado, PenteLaterais,
 } from './types';
 
@@ -12,7 +12,8 @@ export interface OpcaoMeta<T extends string> {
 }
 
 /**
- * Preços/tempos de altura, pente, pezinho, barba e sobrancelha
+ * Preços/tempos de altura, pente, pezinho, barba e sobrancelha: copiados do exemplo
+ * do líder (CalculadoraCorteService). Edite aqui para ajustar a tabela.
  */
 export const ALTURAS_TOPO: OpcaoMeta<AlturaTopo>[] = [
   { id: 'baixo', titulo: 'Baixo', subtitulo: 'Bem curto e prático', preco: 0, tempoMin: 0 },
@@ -34,20 +35,33 @@ export const ACABAMENTOS_PEZINHO: OpcaoMeta<AcabamentoPezinho>[] = [
 ];
 
 export const BARBA_OPCOES: OpcaoMeta<BarbaOpcao>[] = [
-  { id: 'sem_barba', titulo: 'Sem Barba', subtitulo: 'Apenas cabelo desta vez', preco: 0, tempoMin: 0 },
-  { id: 'aparar', titulo: 'Aparar / Alinhar', subtitulo: 'Acerto de altura e contorno', preco: 20, tempoMin: 15 },
-  { id: 'barba_completa', titulo: 'Barba Completa / Terapia', subtitulo: 'Toalha quente, navalha e hidratação', preco: 35, tempoMin: 25 },
+  { id: 'sem_barba', titulo: 'Limpa', subtitulo: 'Rosto completamente liso', preco: 0, tempoMin: 0 },
+  // "Por Fazer" usa o valor de "Aparar / Alinhar" e "Barba Cheia" o de "Barba Completa" 
+  { id: 'por_fazer', titulo: 'Por Fazer', subtitulo: 'Barba curta e rente', preco: 20, tempoMin: 15 },
+  // ⚠️ Cavanhaque, Desenhada e Degradê: valores ESTIMADOS — confirmar com os meninos se é esses valores mesmo.
+  { id: 'cavanhaque', titulo: 'Cavanhaque', subtitulo: 'Apenas queixo e bigode', preco: 20, tempoMin: 15 },
+  { id: 'desenhada', titulo: 'Desenhada', subtitulo: 'Contornos bem definidos', preco: 30, tempoMin: 25 },
+  { id: 'degrade', titulo: 'Degradê', subtitulo: 'Transição suave do cabelo', preco: 30, tempoMin: 25 },
+  { id: 'barba_completa', titulo: 'Barba Cheia', subtitulo: 'Barba completa e volumosa', preco: 35, tempoMin: 25 },
 ];
 
-export const SOBRANCELHA_EXTRA = {
-  titulo: 'Sobrancelha',
-  subtitulo: 'Limpeza e alinhamento na navalha/pinça',
-  preco: 15,
-  tempoMin: 10,
-};
+/** Foto de cada opção de barba (public/images/barba/<id>.jpg) e da sobrancelha. */
+export const fotoBarba = (id: BarbaOpcao) => `/images/barba/${id}.jpg`;
+export const fotoSobrancelha = (id: SobrancelhaEstilo) => `/images/sobrancelha/${id}.jpg`;
+
+/** Sobrancelha (extra opcional): valor do exemplo  (R$ 15 / 10 min) para todos os estilos. */
+export const SOBRANCELHA_OPCOES: OpcaoMeta<SobrancelhaEstilo>[] = [
+  { id: 'natural', titulo: 'Natural', subtitulo: 'Formato natural, sem grandes alterações', preco: 15, tempoMin: 10 },
+  { id: 'arqueada', titulo: 'Arqueada', subtitulo: 'Arco suave que valoriza o olhar', preco: 15, tempoMin: 10 },
+  { id: 'reta', titulo: 'Reta', subtitulo: 'Linha reta, transmite um olhar forte', preco: 15, tempoMin: 10 },
+  { id: 'caida', titulo: 'Caída', subtitulo: 'Com leve inclinação para baixo', preco: 15, tempoMin: 10 },
+  { id: 'alta', titulo: 'Alta', subtitulo: 'Arco marcado, destaca o olhar', preco: 15, tempoMin: 10 },
+  // ⚠️ Com Risca: valor ESTIMADO (detalhe de corte) .
+  { id: 'com_risca', titulo: 'Com Risca', subtitulo: 'Sobrancelha com detalhe de corte', preco: 20, tempoMin: 15 },
+];
 
 /**
- * Base do topo por estilo do CATÁLOGO EXISTENTE
+ * Base do topo por estilo do CATÁLOGO EXISTENTE 
  */
 export const ESTILO_BASE: Record<string, { preco: number; tempoMin: number }> = {
   fade: { preco: 45, tempoMin: 40 },
@@ -91,12 +105,13 @@ export function calcular(sel: BancadaSelection, nomeEstilo: (id: string) => stri
     { categoria: 'Acabamento (Pezinho)', rotulo: pezinho.titulo, precoAdicional: pezinho.preco, tempoAdicionalMin: pezinho.tempoMin },
     { categoria: 'Barba', rotulo: barba.titulo, precoAdicional: barba.preco, tempoAdicionalMin: barba.tempoMin },
   ];
-  if (sel.sobrancelha) {
+  const sobrancelha = sel.sobrancelha ? SOBRANCELHA_OPCOES.find((o) => o.id === sel.sobrancelha) : undefined;
+  if (sobrancelha) {
     itensDetalhados.push({
       categoria: 'Extra',
-      rotulo: SOBRANCELHA_EXTRA.titulo,
-      precoAdicional: SOBRANCELHA_EXTRA.preco,
-      tempoAdicionalMin: SOBRANCELHA_EXTRA.tempoMin,
+      rotulo: `Sobrancelha ${sobrancelha.titulo}`,
+      precoAdicional: sobrancelha.preco,
+      tempoAdicionalMin: sobrancelha.tempoMin,
     });
   }
   return {

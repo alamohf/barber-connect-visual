@@ -1,5 +1,7 @@
 /**
  * Paleta de ALTO CONTRASTE do resumo (requisito M2: razão ≥ 7:1 — WCAG AAA).
+ * Toda combinação texto/fundo usada no resumo está declarada em `SUMMARY_PAIRS`
+ * e validada por teste (`__tests__/contrast.test.ts`).
  */
 export const SUMMARY_COLORS = {
   bg: '#09090B', // fundo do resumo (igual ao exemplo do líder)

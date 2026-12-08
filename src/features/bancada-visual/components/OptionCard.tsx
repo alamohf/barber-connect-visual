@@ -14,9 +14,7 @@ interface Props {
   className?: string;
 }
 
-/** Card de opção no padrão visual 
- * 
- */
+/** Card de opção no padrão visual  (slate + amarelo). */
 export function OptionCard({
   titulo, subtitulo, detalhe, icone, selected, onClick,
   layout = 'row', iconeEmCaixa = false, badge, className,

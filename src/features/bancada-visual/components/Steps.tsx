@@ -2,7 +2,7 @@ import { Scissors } from 'lucide-react';
 import { useCustomStyles } from '@/contexts/CustomStylesContext';
 import {
   ACABAMENTOS_PEZINHO, ALTURAS_TOPO, BARBA_OPCOES, ESTILO_BASE, ESTILO_FALLBACK,
-  PENTES_LATERAIS, SOBRANCELHA_EXTRA, formatarMoeda, textoAdicional,
+  PENTES_LATERAIS, SOBRANCELHA_OPCOES, fotoBarba, fotoSobrancelha, formatarMoeda, textoAdicional,
 } from '../pricing';
 import type { BancadaSelection } from '../types';
 import {
@@ -120,15 +120,22 @@ export function StepBarba({ sel, onChange }: StepProps) {
     <section className="space-y-6">
       <div>
         <h2 className={H2}>Passo 3A — Barba</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {BARBA_OPCOES.map((b) => (
             <OptionCard
               key={b.id}
               titulo={b.titulo}
               subtitulo={b.subtitulo}
               detalhe={textoAdicional(b.preco, b.tempoMin, 'Sem custo')}
-              icone={<BarbaGlyph opcao={b.id} className="w-12 h-12" />}
-              className="min-h-[120px]"
+              icone={
+                <FotoCorte
+                  src={fotoBarba(b.id)}
+                  alt=""
+                  fallback={<BarbaGlyph opcao={b.id} className="w-12 h-12" />}
+                />
+              }
+              iconeEmCaixa
+              className="min-h-[112px]"
               selected={sel.barba === b.id}
               onClick={() => onChange({ barba: b.id })}
             />
@@ -137,18 +144,30 @@ export function StepBarba({ sel, onChange }: StepProps) {
       </div>
 
       <div>
-        <h2 className={H2}>Passo 3B — Extra Opcional</h2>
-        <div className="sm:max-w-md">
-          <OptionCard
-            titulo={SOBRANCELHA_EXTRA.titulo}
-            subtitulo={SOBRANCELHA_EXTRA.subtitulo}
-            detalhe={textoAdicional(SOBRANCELHA_EXTRA.preco, SOBRANCELHA_EXTRA.tempoMin)}
-            icone={<BarbaGlyph opcao="sobrancelha" className="w-12 h-12" />}
-            badge={sel.sobrancelha ? 'Incluído' : 'Adicionar'}
-            selected={sel.sobrancelha}
-            onClick={() => onChange({ sobrancelha: !sel.sobrancelha })}
-          />
+        <h2 className={H2}>Passo 3B — Sobrancelha (opcional)</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {SOBRANCELHA_OPCOES.map((o) => (
+            <OptionCard
+              key={o.id}
+              titulo={o.titulo}
+              subtitulo={o.subtitulo}
+              detalhe={textoAdicional(o.preco, o.tempoMin)}
+              icone={
+                <FotoCorte
+                  src={fotoSobrancelha(o.id)}
+                  alt=""
+                  fallback={<BarbaGlyph opcao="sobrancelha" className="w-12 h-12" />}
+                />
+              }
+              iconeEmCaixa
+              className="min-h-[112px]"
+              badge={sel.sobrancelha === o.id ? 'Incluída' : undefined}
+              selected={sel.sobrancelha === o.id}
+              onClick={() => onChange({ sobrancelha: sel.sobrancelha === o.id ? null : o.id })}
+            />
+          ))}
         </div>
+        <p className="mt-2 text-xs text-slate-600">Toque de novo na opção escolhida para tirar a sobrancelha.</p>
       </div>
     </section>
   );

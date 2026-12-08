@@ -1,8 +1,11 @@
-/** Estado local da Bancada Visual */
+/** Estado local da Bancada Visual 
+ * 
+*/
 export type AlturaTopo = 'baixo' | 'medio' | 'alto';
 export type PenteLaterais = 'pente0' | 'pente1' | 'pente2' | 'pente3';
 export type AcabamentoPezinho = 'natural' | 'marcado' | 'disfarcado';
-export type BarbaOpcao = 'sem_barba' | 'aparar' | 'barba_completa';
+export type SobrancelhaEstilo = 'natural' | 'arqueada' | 'reta' | 'caida' | 'alta' | 'com_risca';
+export type BarbaOpcao = 'sem_barba' | 'por_fazer' | 'cavanhaque' | 'desenhada' | 'degrade' | 'barba_completa';
 
 export interface BancadaSelection {
   estiloTopoId: string; // id de haircutStyles (catálogo existente)
@@ -10,7 +13,7 @@ export interface BancadaSelection {
   penteLaterais: PenteLaterais;
   acabamentoPezinho: AcabamentoPezinho;
   barba: BarbaOpcao;
-  sobrancelha: boolean;
+  sobrancelha: SobrancelhaEstilo | null; // null = sem sobrancelha (extra opcional)
 }
 
 export const DEFAULT_SELECTION: BancadaSelection = {
@@ -19,7 +22,7 @@ export const DEFAULT_SELECTION: BancadaSelection = {
   penteLaterais: 'pente1',
   acabamentoPezinho: 'disfarcado',
   barba: 'sem_barba',
-  sobrancelha: false,
+  sobrancelha: null,
 };
 
 export type StepId = 1 | 2 | 3;

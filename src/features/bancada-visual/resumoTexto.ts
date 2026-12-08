@@ -1,5 +1,5 @@
 import {
-  ACABAMENTOS_PEZINHO, ALTURAS_TOPO, BARBA_OPCOES, PENTES_LATERAIS,
+  ACABAMENTOS_PEZINHO, ALTURAS_TOPO, BARBA_OPCOES, PENTES_LATERAIS, SOBRANCELHA_OPCOES,
 } from './pricing';
 import type { BancadaSelection, CalculoResultado } from './types';
 
@@ -29,11 +29,12 @@ export function textoDoResumo(sel: BancadaSelection, calculo: CalculoResultado, 
   const pente = PENTES_LATERAIS.find((p) => p.id === sel.penteLaterais)?.titulo;
   const pezinho = ACABAMENTOS_PEZINHO.find((p) => p.id === sel.acabamentoPezinho)?.titulo;
   const barba = BARBA_OPCOES.find((b) => b.id === sel.barba)?.titulo;
+  const sobrancelha = SOBRANCELHA_OPCOES.find((o) => o.id === sel.sobrancelha)?.titulo;
   return [
     `Resumo do corte. Topo: ${estiloNome}, altura ${altura}.`,
     `Laterais: ${pente}. Pezinho: ${pezinho}.`,
     `Barba: ${barba}.`,
-    sel.sobrancelha ? 'Sobrancelha incluída.' : 'Sem sobrancelha.',
+    sobrancelha ? `Sobrancelha ${sobrancelha}.` : 'Sem sobrancelha.',
     `Valor total: ${valorFalado(calculo.valorTotal)}. Tempo estimado: ${tempoFalado(calculo.tempoEstimadoMin)}.`,
   ].join(' ');
 }

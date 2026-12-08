@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Check, CheckCircle2, Edit3 } from 'lucide-react';
 import {
-  ACABAMENTOS_PEZINHO, ALTURAS_TOPO, BARBA_OPCOES, PENTES_LATERAIS, SOBRANCELHA_EXTRA,
+  ACABAMENTOS_PEZINHO, ALTURAS_TOPO, BARBA_OPCOES, PENTES_LATERAIS, SOBRANCELHA_OPCOES,
   formatarMoeda, formatarTempo,
 } from '../pricing';
 import { SUMMARY_COLORS as C } from '../theme';
@@ -47,6 +47,7 @@ export function SummaryHighContrast({ sel, calculo, estiloNome, confirmado, onCo
   const pente = PENTES_LATERAIS.find((p) => p.id === sel.penteLaterais)?.titulo;
   const pezinho = ACABAMENTOS_PEZINHO.find((p) => p.id === sel.acabamentoPezinho)?.titulo;
   const barba = BARBA_OPCOES.find((b) => b.id === sel.barba);
+  const sobrancelha = SOBRANCELHA_OPCOES.find((o) => o.id === sel.sobrancelha);
   const accent = (t?: string) => <span style={{ color: C.accent }}>{t}</span>;
 
   return (
@@ -74,8 +75,8 @@ export function SummaryHighContrast({ sel, calculo, estiloNome, confirmado, onCo
           <Card icone={<BarbaGlyph opcao={sel.barba} className="w-12 h-12" />}
             kicker="PASSO 3 · BARBA" titulo={barba?.titulo ?? '—'} linha={barba?.subtitulo} />
           <Card icone={<BarbaGlyph opcao="sobrancelha" className="w-12 h-12" />}
-            kicker="EXTRA · SOBRANCELHA" titulo={sel.sobrancelha ? 'Incluída (Alinhar)' : 'Não incluída'}
-            linha={sel.sobrancelha ? `+ ${formatarMoeda(SOBRANCELHA_EXTRA.preco)}` : 'Sem custo adicional'} />
+            kicker="EXTRA · SOBRANCELHA" titulo={sobrancelha ? sobrancelha.titulo : 'Não incluída'}
+            linha={sobrancelha ? `+ ${formatarMoeda(sobrancelha.preco)}` : 'Sem custo adicional'} />
         </div>
 
         <LerResumoButton

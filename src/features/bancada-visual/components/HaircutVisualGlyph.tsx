@@ -1,6 +1,7 @@
 import React from 'react';
 import type { AcabamentoPezinho, AlturaTopo, BarbaOpcao, PenteLaterais } from '../types';
 
+/** Ícones (SVG) (HaircutVisualGlyph). */
 export type EstiloTopo = 'social' | 'degrade' | 'militar' | 'surfista';
 
 interface GlyphProps {
@@ -182,10 +183,20 @@ export const PezinhoGlyph: React.FC<{ acabamento: AcabamentoPezinho } & GlyphPro
   );
 };
 
+const BARBA_DESENHO: Record<BarbaOpcao, 'sem_barba' | 'aparar' | 'barba_completa'> = {
+  sem_barba: 'sem_barba',
+  por_fazer: 'aparar',
+  cavanhaque: 'aparar',
+  desenhada: 'aparar',
+  degrade: 'barba_completa',
+  barba_completa: 'barba_completa',
+};
+
 export const BarbaGlyph: React.FC<{ opcao: BarbaOpcao | 'sobrancelha' } & GlyphProps> = ({
-  opcao,
+  opcao: opcaoEscolhida,
   className = 'w-11 h-11',
 }) => {
+  const opcao = opcaoEscolhida === 'sobrancelha' ? opcaoEscolhida : BARBA_DESENHO[opcaoEscolhida];
   if (opcao === 'sem_barba') {
     return (
       <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">

@@ -13,7 +13,7 @@ describe('texto falado do resumo', () => {
   it('monta o resumo completo', () => {
     const txt = textoDoResumo(DEFAULT_SELECTION, calcular(DEFAULT_SELECTION), 'Degradê');
     expect(txt).toContain('Topo: Degradê, altura Médio');
-    expect(txt).toContain('Barba: Sem Barba');
+    expect(txt).toContain('Barba: Limpa');
     expect(txt).toContain('Sem sobrancelha');
     expect(txt).toContain('Valor total: 50 reais');
     expect(txt).toContain('Tempo estimado: 45 minutos');

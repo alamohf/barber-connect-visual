@@ -288,37 +288,37 @@ footer { color: var(--muted); font-size: 13px; }
     var dep = function (r, k) { return !!r && !!r.deps[k]; };
     return [
       { id: 'samuel', name: 'Samuel', role: 'Dev 1 · Back-end, Neon e PostGIS', items: [
-        fromGitHub('PR #7 mergeado', merged(7), prUrl(7)),
-        fromGitHub('Código movido para src/infra/neon/', sam && sam.infraNeon),
-        fromGitHub('Rota serverless criada em api/', sam && sam.api),
-        fromGitHub('@neondatabase/serverless instalado', dep(sam, 'neonServerless')),
-        fromGitHub('pg e dotenv removidos das dependências do front', sam && !sam.deps.pg && !sam.deps.dotenv),
-        fromIssue('Modelo de dados definido pelo Álamo', issueKey('modelo'), 'modelo', true),
-        fromIssue('Issue de PostGIS e flags no Neon', issueNum(2), 'n2'),
-        fromIssue('Busca por proximidade devolve lat, lng, flags e WhatsApp', issueNum(3), 'n3'),
-        fromIssue('Tabelas de agendamento, serviço e assinatura', issueKey('tabelas'), 'tabelas')
+        fromGitHub('Mergear o PR #7 na develop', merged(7), prUrl(7)),
+        fromGitHub('Mover o código para src/infra/neon/', sam && sam.infraNeon),
+        fromGitHub('Criar a rota serverless em api/', sam && sam.api),
+        fromGitHub('Instalar @neondatabase/serverless', dep(sam, 'neonServerless')),
+        fromGitHub('Remover pg e dotenv das dependências do front', sam && !sam.deps.pg && !sam.deps.dotenv),
+        fromIssue('Decisão do Álamo sobre o modelo de dados', issueKey('modelo'), 'modelo', true),
+        fromIssue('Estruturar PostGIS e flags no Neon', issueNum(2), 'n2'),
+        fromIssue('Criar a busca por proximidade (lat, lng, flags e WhatsApp)', issueNum(3), 'n3'),
+        fromIssue('Criar as tabelas de agendamento, serviço e assinatura', issueKey('tabelas'), 'tabelas')
       ] },
       { id: 'maria', name: 'Maria Clara', role: 'Dev 2 · Bancada Visual', items: [
-        fromGitHub('PR #8 mergeado', merged(8), prUrl(8)),
-        fromGitHub('Fotos *-lateral.jpg commitadas', mar && mar.lateralPhotos > 0),
-        fromIssue('Preços confirmados pelo Álamo', issueKey('preco'), 'preco', true),
-        fromIssue('Sem useCustomStyles (usa @/domain)', issueKey('estilos'), 'estilos'),
-        fromIssue('Gancho de bloqueio Free/Pro', issueKey('gancho'), 'gancho')
+        fromGitHub('Mergear o PR #8 na develop', merged(8), prUrl(8)),
+        fromGitHub('Commitar as fotos *-lateral.jpg', mar && mar.lateralPhotos > 0),
+        fromIssue('Confirmação dos preços pelo Álamo', issueKey('preco'), 'preco', true),
+        fromIssue('Trocar useCustomStyles por @/domain', issueKey('estilos'), 'estilos'),
+        fromIssue('Criar o gancho de bloqueio Free/Pro', issueKey('gancho'), 'gancho')
       ] },
       { id: 'dev3', name: 'Carlos', role: 'Dev 3 · Mapa, pins e filtros', items: [
-        fromGitHub('Branch do mapa criada', hasBranch(/mapa/i)),
-        fromGitHub('Pasta src/features/mapa/ existe', anyRef(function (r) { return r.features.indexOf('mapa') >= 0; })),
-        fromGitHub('leaflet ou react-leaflet instalado', anyRef(function (r) { return r.deps.leaflet || r.deps.reactLeaflet; })),
-        fromIssue('Mapa interativo com pins diferenciados', issueNum(4), 'n4'),
-        fromIssue('Filtros bilaterais e card de perfil rápido', issueNum(5), 'n5')
+        fromGitHub('Criar a branch do mapa', hasBranch(/mapa/i)),
+        fromGitHub('Criar a pasta src/features/mapa/', anyRef(function (r) { return r.features.indexOf('mapa') >= 0; })),
+        fromGitHub('Instalar leaflet ou react-leaflet', anyRef(function (r) { return r.deps.leaflet || r.deps.reactLeaflet; })),
+        fromIssue('Implementar o mapa interativo com pins diferenciados', issueNum(4), 'n4'),
+        fromIssue('Criar os filtros bilaterais e o card de perfil rápido', issueNum(5), 'n5')
       ] },
       { id: 'dev4', name: 'Kauan', role: 'Dev 4 · Perfil, agenda e assinatura', items: [
-        fromGitHub('Branch de perfil e agenda criada', hasBranch(/perfil|agend/i)),
-        fromGitHub('Branch de assinatura criada', hasBranch(/assinatura/i)),
-        fromGitHub('Pasta src/features/perfil-agendamento/ existe', anyRef(function (r) { return r.features.indexOf('perfil-agendamento') >= 0; })),
-        fromGitHub('Pasta src/features/assinatura/ existe', anyRef(function (r) { return r.features.indexOf('assinatura') >= 0; })),
-        fromIssue('Perfil e agenda prontos', issueKey('perfil'), 'perfil'),
-        fromIssue('Plano Pro e regra do WhatsApp prontos', issueKey('pro'), 'pro')
+        fromGitHub('Criar a branch de perfil e agenda', hasBranch(/perfil|agend/i)),
+        fromGitHub('Criar a branch de assinatura', hasBranch(/assinatura/i)),
+        fromGitHub('Criar a pasta src/features/perfil-agendamento/', anyRef(function (r) { return r.features.indexOf('perfil-agendamento') >= 0; })),
+        fromGitHub('Criar a pasta src/features/assinatura/', anyRef(function (r) { return r.features.indexOf('assinatura') >= 0; })),
+        fromIssue('Entregar o perfil e a agenda', issueKey('perfil'), 'perfil'),
+        fromIssue('Entregar o plano Pro e a regra do WhatsApp', issueKey('pro'), 'pro')
       ] }
     ];
   }

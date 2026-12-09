@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andamento Barber Connect</title>
+<meta name="description" content="Painel de andamento do repositório barber-connect-visual: como trabalhar no projeto, o que cada dev precisa entregar e os passos do líder. Atualiza sozinho a partir do GitHub.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: coluna única de 760px; resumo e progresso no topo, abas, conteúdo da aba. Página somente leitura. */
+:root {
+  --bg: #F3F5FA;
+  --surface: #FFFFFF;
+  --ink: #0F1B33;
+  --muted: #53617B;
+  --line: #D8DEEA;
+  --accent: #1D4ED8;
+  --accent-ink: #FFFFFF;
+  --good: #0B7A4B;
+  --good-bg: #E1F3EA;
+  --warn: #8A5A00;
+  --warn-bg: #FFF0C7;
+  --pole-red: #C62D3B;
+  --code-bg: #0F1B33;
+  --code-ink: #E6ECFA;
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1220; --surface: #121B2E; --ink: #E8EDF8; --muted: #9AA7C0; --line: #25314A;
+    --accent: #7CA2FF; --accent-ink: #0B1220; --good: #5AD39B; --good-bg: #11301F;
+    --warn: #F2C25B; --warn-bg: #3A2E10; --pole-red: #FF6B79; --code-bg: #060B16; --code-ink: #DDE6FA;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B1220; --surface: #121B2E; --ink: #E8EDF8; --muted: #9AA7C0; --line: #25314A;
+  --accent: #7CA2FF; --accent-ink: #0B1220; --good: #5AD39B; --good-bg: #11301F;
+  --warn: #F2C25B; --warn-bg: #3A2E10; --pole-red: #FF6B79; --code-bg: #060B16; --code-ink: #DDE6FA;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5; padding: 24px 16px 64px; }
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.2; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+code, .mono { font-family: var(--font-mono); font-size: 0.9em; }
+
+.top { display: flex; flex-direction: column; gap: 4px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+h1 { font-size: 28px; font-weight: 800; }
+.sync { font-size: 14px; color: var(--muted); }
+.banner { padding: 10px 14px; border-radius: 10px; font-size: 14px; background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); }
+.banner[hidden] { display: none; }
+
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.summary .count { font-family: var(--font-display); font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums; }
+.summary .split { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.summary .next { font-size: 15px; color: var(--muted); }
+.summary .next strong { color: var(--ink); }
+.pole { height: 14px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.pole > span { display: block; height: 100%; border-radius: 999px; min-width: 14px;
+  background: repeating-linear-gradient(-45deg, var(--accent) 0 8px, #FFFFFF 8px 14px, var(--pole-red) 14px 22px, #FFFFFF 22px 28px);
+  background-size: 40px 40px; animation: spin 2.4s linear infinite; transition: width .4s ease; }
+@keyframes spin { to { background-position: 40px 0; } }
+@media (prefers-reduced-motion: reduce) { .pole > span { animation: none; transition: none; } }
+
+.tabs { display: flex; gap: 4px; background: var(--line); padding: 4px; border-radius: 12px; }
+.tab { flex: 1; border: 0; background: transparent; padding: 10px 8px; border-radius: 9px; font-weight: 700; color: var(--muted); min-height: 44px; }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(15,27,51,.18); }
+
+.panel { display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.card h2 { font-size: 18px; }
+.lead { margin: 0; color: var(--muted); max-width: 65ch; }
+.legend { margin: 0; padding-left: 20px; color: var(--muted); }
+.legend li + li { margin-top: 4px; }
+
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: s; }
+.how { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.how-head { display: flex; gap: 12px; align-items: baseline; }
+.how-n { font-family: var(--font-mono); font-size: 12px; color: var(--muted); width: 20px; flex: none; }
+.how-t { font-weight: 700; }
+.how p { margin: 0 0 0 32px; color: var(--muted); }
+.cmd-row { display: flex; gap: 8px; align-items: stretch; margin-left: 32px; }
+pre.code { flex: 1; min-width: 0; margin: 0; background: var(--code-bg); color: var(--code-ink); font-family: var(--font-mono); font-size: 13px; line-height: 1.5; padding: 10px 12px; border-radius: 10px; overflow-x: auto; white-space: pre; user-select: all; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px 14px; font-weight: 700; min-height: 44px; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; color: var(--ink); }
+
+.tablewrap { overflow-x: auto; }
+table.folders { width: 100%; border-collapse: collapse; font-size: 15px; }
+table.folders th, table.folders td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.folders th { font-size: 12px; color: var(--muted); font-weight: 700; }
+table.folders tr.mine td { background: var(--good-bg); }
+table.folders td.paths { font-family: var(--font-mono); font-size: 13px; }
+
+.chooser { display: flex; flex-direction: column; gap: 8px; }
+.chooser-label { font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chipbtn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 16px; min-height: 44px; font-weight: 700; }
+.chipbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+.dev { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.dev.mine { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.dev-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.dev h3 { font-size: 18px; }
+.dev .role { color: var(--muted); font-size: 14px; }
+.dev .tally { margin-left: auto; font-family: var(--font-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nextaction { background: var(--warn-bg); color: var(--ink); border-radius: 10px; padding: 10px 12px; font-size: 15px; }
+.nextaction.ok { background: var(--good-bg); }
+.nextaction strong { display: block; font-size: 12px; font-family: var(--font-mono); font-weight: 500; color: var(--muted); }
+.dev ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.item { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; min-height: 28px; }
+.ico { width: 22px; height: 22px; margin-top: 1px; flex: none; display: grid; place-items: center; border-radius: 999px; border: 2px solid var(--line); color: transparent; }
+.ico svg { width: 12px; height: 12px; }
+.item.done .ico, .stepcard.done .ico { background: var(--good); border-color: var(--good); color: #FFFFFF; }
+.item.done .t { color: var(--muted); }
+.tag { font-size: 11px; color: var(--muted); font-family: var(--font-mono); margin-left: 6px; white-space: nowrap; }
+.more { border: 1px dashed var(--line); border-radius: 14px; padding: 4px 12px; }
+.more summary { cursor: pointer; font-weight: 700; padding: 10px 0; min-height: 44px; }
+.more[open] summary { margin-bottom: 8px; }
+.more .panel { padding-bottom: 12px; }
+
+.stepcard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.stepcard.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.stepcard .head { display: flex; gap: 12px; align-items: center; }
+.stepcard .ico { width: 26px; height: 26px; margin: 0; }
+.stepcard .ico svg { width: 15px; height: 15px; }
+.stepcard .title { font-weight: 700; flex: 1; min-width: 0; }
+.stepcard.done .title { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.stepcard p { margin: 0 0 0 38px; color: var(--muted); }
+.stepcard .links { margin-left: 38px; font-size: 14px; }
+footer { color: var(--muted); font-size: 13px; }
+
+@media (max-width: 480px) {
+  h1 { font-size: 24px; }
+  .how p, .cmd-row { margin-left: 0; }
+  .cmd-row { flex-direction: column; }
+  .stepcard p, .stepcard .links { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">alamohf/barber-connect-visual</span>
+    <h1>Andamento Barber Connect</h1>
+    <div class="sync" id="syncLabel"></div>
+  </header>
+
+  <div class="banner" id="banner" role="status" hidden></div>
+
+  <section class="summary" aria-live="polite">
+    <div class="count" id="count"></div>
+    <div class="split" id="split"></div>
+    <div class="pole" role="progressbar" aria-valuemin="0" id="pole"><span id="poleFill"></span></div>
+    <div class="next" id="next"></div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Seções">
+    <button class="tab" role="tab" id="tab-como-trabalhar" data-tab="como-trabalhar" aria-selected="true">Como trabalhar</button>
+    <button class="tab" role="tab" id="tab-time" data-tab="time" aria-selected="false">Time</button>
+    <button class="tab" role="tab" id="tab-plano-do-lider" data-tab="plano-do-lider" aria-selected="false">Plano do líder</button>
+  </div>
+
+  <main id="app"></main>
+
+  <footer>Esta página só mostra o andamento e não aceita edição. Ela se atualiza sozinha a partir do GitHub: issues na hora; PRs, merges e branches em até 15 minutos.</footer>
+</div>
+
+<script type="application/json" id="data">__DATA_JSON__</script>
+<script>
+(function () {
+  'use strict';
+
+  var DATA = JSON.parse(document.getElementById('data').textContent);
+  var REPO = DATA.repo || 'alamohf/barber-connect-visual';
+  var GH = 'https://github.com/' + REPO;
+  var STALE_MS = 3 * 3600 * 1000;
+
+  /* Issues achadas pelo TÍTULO (não pelo número). Se alguém renomear a issue, o item volta a pendente. */
+  var ISSUE_KEYS = {
+    preco: '[Álamo] Confirmar preços estimados',
+    modelo: '[Álamo] Decisão: modelo de dados',
+    catalogo: '[Álamo] Decisão: catálogo de opções',
+    tabelas: '[Samuel] Tabelas de agendamento, serviço e assinatura',
+    estilos: '[Maria Clara] Trocar useCustomStyles',
+    gancho: '[Maria Clara] Gancho de bloqueio Free/Pro',
+    perfil: '[Kauan] Perfil e agenda',
+    pro: '[Kauan] Plano Pro e regra do WhatsApp'
+  };
+
+  var tab = 'como-trabalhar';
+  var who = 'todos'; // samuel | maria | dev3 | dev4 | todos
+  try { who = localStorage.getItem('bc-dev') || 'todos'; } catch (e) { /* sem storage: segue sem lembrar */ }
+
+  /* ---------- utilidades ---------- */
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    var p = props || {};
+    Object.keys(p).forEach(function (k) {
+      var v = p[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.indexOf('on') === 0) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    });
+    for (var i = 2; i < arguments.length; i++) append(el, arguments[i]);
+    return el;
+  }
+  function append(el, kid) {
+    if (kid === null || kid === undefined || kid === false) return;
+    if (Array.isArray(kid)) { kid.forEach(function (k) { append(el, k); }); return; }
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  var CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+  function icon() { var el = h('span', { class: 'ico' }); el.innerHTML = CHECK; return el; } // constante estática
+  function ago(iso) {
+    var s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+    if (s < 60) return 'agora há pouco';
+    if (s < 3600) return 'há ' + Math.floor(s / 60) + ' min';
+    if (s < 86400) return 'há ' + Math.floor(s / 3600) + ' h';
+    return 'há ' + Math.floor(s / 86400) + ' d';
+  }
+  function fmtDate(iso) {
+    try { return new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return iso; }
+  }
+  function prUrl(n) { return GH + '/pull/' + n; }
+  function issueUrl(n) { return GH + '/issues/' + n; }
+
+  /* ---------- leitura do estado ---------- */
+  function pr(n) { return (DATA.prs || []).find(function (p) { return p.number === n; }); }
+  function merged(n) { var p = pr(n); return !!p && p.state === 'MERGED'; }
+  function issueNum(n) { return (DATA.issues || []).find(function (i) { return i.number === n; }); }
+  function issueKey(key) {
+    var phrase = ISSUE_KEYS[key];
+    return (DATA.issues || []).find(function (i) { return i.title.indexOf(phrase) === 0; });
+  }
+  function ref(name) { return (DATA.refs || []).find(function (r) { return r.name === name; }); }
+  function bestRef(prNumber, branch) { return merged(prNumber) ? ref('develop') : ref(branch); }
+  function anyRef(fn) { return (DATA.refs || []).some(fn); }
+  function hasBranch(re) { return (DATA.branches || []).some(function (b) { return re.test(b); }); }
+
+  /* ---------- itens (cada um com a origem do dado) ---------- */
+  function fromGitHub(text, done, href) { return { text: text, done: !!done, tag: 'GitHub', href: href }; }
+  function fromIssue(text, issue, key, leader) {
+    var done = !!issue && issue.state === 'CLOSED';
+    var tag = issue ? 'issue #' + issue.number : 'issue ainda não criada';
+    return { text: text, done: done, tag: tag, href: issue ? issueUrl(issue.number) : null, leader: !!leader, missing: !issue, key: key };
+  }
+
+  /* ---------- plano do líder ---------- */
+  function leaderSteps() {
+    var ia = function (k) { return issueKey(k); };
+    return [
+      { title: 'Mergear o PR #9 (contratos de src/domain)', why: 'Os outros devs só conseguem importar de @/domain depois disso.',
+        done: merged(9), href: prUrl(9), tag: 'GitHub' },
+      { title: 'Confirmar os preços estimados da Bancada Visual', why: 'A Maria Clara estimou 6 valores em pricing.ts e pediu confirmação.',
+        done: !!ia('preco') && ia('preco').state === 'CLOSED', issue: ia('preco'), tag: 'issue' },
+      { title: 'Mergear o PR #8 (Bancada Visual)', why: 'Está pronto para entrar; faltam só as fotos de perfil, que não bloqueiam.',
+        done: merged(8), href: prUrl(8), tag: 'GitHub' },
+      { title: 'Decidir o modelo de dados', why: 'Registro único (barbearia e profissional juntos) ou duas tabelas. O Samuel e o Carlos dependem disso.',
+        done: !!ia('modelo') && ia('modelo').state === 'CLOSED', issue: ia('modelo'), tag: 'issue' },
+      { title: 'Decidir o catálogo de opções', why: 'IDs de barba, laterais, altura de tesoura e o destino do wizard antigo. A Maria Clara e o Kauan usam.',
+        done: !!ia('catalogo') && ia('catalogo').state === 'CLOSED', issue: ia('catalogo'), tag: 'issue' },
+      { title: 'Proteger as branches main e develop', why: 'Exige PR e revisão antes de mergear. Hoje qualquer commit pode entrar direto.',
+        done: !!(DATA.protected && DATA.protected.main && DATA.protected.develop), tag: 'GitHub' },
+      { title: 'Atribuir as issues #2 a #5', why: 'As de banco ao Samuel; as de front ao Carlos.',
+        done: [2, 3, 4, 5].every(function (n) { var i = issueNum(n); return !!i && i.assignees.length > 0; }), tag: 'GitHub' },
+      { title: 'Trocar o README do Lovable', why: 'O README deve mostrar as pastas de cada dev, o fluxo de PR e como rodar o projeto.',
+        done: DATA.readmeLovable === false, tag: 'GitHub' }
+    ];
+  }
+
+  /* ---------- time ---------- */
+  function team() {
+    var sam = bestRef(7, 'dev01_samuel');
+    var mar = bestRef(8, 'feat/bancada-visual');
+    var dep = function (r, k) { return !!r && !!r.deps[k]; };
+    return [
+      { id: 'samuel', name: 'Samuel', role: 'Dev 1 · Back-end, Neon e PostGIS', items: [
+        fromGitHub('PR #7 mergeado', merged(7), prUrl(7)),
+        fromGitHub('Código movido para src/infra/neon/', sam && sam.infraNeon),
+        fromGitHub('Rota serverless criada em api/', sam && sam.api),
+        fromGitHub('@neondatabase/serverless instalado', dep(sam, 'neonServerless')),
+        fromGitHub('pg e dotenv removidos das dependências do front', sam && !sam.deps.pg && !sam.deps.dotenv),
+        fromIssue('Modelo de dados definido pelo Álamo', issueKey('modelo'), 'modelo', true),
+        fromIssue('Issue de PostGIS e flags no Neon', issueNum(2), 'n2'),
+        fromIssue('Busca por proximidade devolve lat, lng, flags e WhatsApp', issueNum(3), 'n3'),
+        fromIssue('Tabelas de agendamento, serviço e assinatura', issueKey('tabelas'), 'tabelas')
+      ] },
+      { id: 'maria', name: 'Maria Clara', role: 'Dev 2 · Bancada Visual', items: [
+        fromGitHub('PR #8 mergeado', merged(8), prUrl(8)),
+        fromGitHub('Fotos *-lateral.jpg commitadas', mar && mar.lateralPhotos > 0),
+        fromIssue('Preços confirmados pelo Álamo', issueKey('preco'), 'preco', true),
+        fromIssue('Sem useCustomStyles (usa @/domain)', issueKey('estilos'), 'estilos'),
+        fromIssue('Gancho de bloqueio Free/Pro', issueKey('gancho'), 'gancho')
+      ] },
+      { id: 'dev3', name: 'Carlos', role: 'Dev 3 · Mapa, pins e filtros', items: [
+        fromGitHub('Branch do mapa criada', hasBranch(/mapa/i)),
+        fromGitHub('Pasta src/features/mapa/ existe', anyRef(function (r) { return r.features.indexOf('mapa') >= 0; })),
+        fromGitHub('leaflet ou react-leaflet instalado', anyRef(function (r) { return r.deps.leaflet || r.deps.reactLeaflet; })),
+        fromIssue('Mapa interativo com pins diferenciados', issueNum(4), 'n4'),
+        fromIssue('Filtros bilaterais e card de perfil rápido', issueNum(5), 'n5')
+      ] },
+      { id: 'dev4', name: 'Kauan', role: 'Dev 4 · Perfil, agenda e assinatura', items: [
+        fromGitHub('Branch de perfil e agenda criada', hasBranch(/perfil|agend/i)),
+        fromGitHub('Branch de assinatura criada', hasBranch(/assinatura/i)),
+        fromGitHub('Pasta src/features/perfil-agendamento/ existe', anyRef(function (r) { return r.features.indexOf('perfil-agendamento') >= 0; })),
+        fromGitHub('Pasta src/features/assinatura/ existe', anyRef(function (r) { return r.features.indexOf('assinatura') >= 0; })),
+        fromIssue('Perfil e agenda prontos', issueKey('perfil'), 'perfil'),
+        fromIssue('Plano Pro e regra do WhatsApp prontos', issueKey('pro'), 'pro')
+      ] }
+    ];
+  }
+
+  function nextActionOf(dev) {
+    var own = dev.items.filter(function (i) { return !i.done && !i.leader; });
+    if (own.length) return { ok: false, label: 'Sua próxima ação', text: own[0].text };
+    var wait = dev.items.filter(function (i) { return !i.done && i.leader; });
+    if (wait.length) return { ok: false, label: 'Aguardando o Álamo', text: wait[0].text };
+    return { ok: true, label: 'Sua parte', text: 'Tudo pronto por aqui.' };
+  }
+
+  /* ---------- cópia ---------- */
+  function copy(text, btn) {
+    var label = btn.textContent;
+    var ok = function () { btn.textContent = 'Copiado'; setTimeout(function () { btn.textContent = label; }, 1500); };
+    var fail = function () { btn.textContent = 'Selecione e copie'; setTimeout(function () { btn.textContent = label; }, 2500); };
+    try { navigator.clipboard.writeText(text).then(ok, fail); } catch (e) { fail(); }
+  }
+
+  /* ---------- abas ---------- */
+  var FOLDERS = [
+    { id: 'samuel', who: 'Samuel (e Álamo)', paths: 'src/domain/  ·  src/infra/neon/  ·  api/  ·  db/' },
+    { id: 'maria', who: 'Maria Clara', paths: 'src/features/bancada-visual/' },
+    { id: 'dev3', who: 'Carlos', paths: 'src/features/mapa/' },
+    { id: 'dev4', who: 'Kauan', paths: 'src/features/perfil-agendamento/  ·  src/features/assinatura/' }
+  ];
+  var HOW = [
+    ['Atualize a develop', 'git checkout develop && git pull', 'Comece sempre da develop atualizada.'],
+    ['Crie a sua branch', 'git checkout -b feat/<sua-feature>', 'Exemplos: feat/mapa, feat/perfil-agendamento, feat/assinatura.'],
+    ['Trabalhe só na sua pasta', null, 'A tabela abaixo mostra a sua. Precisa mexer fora dela (por exemplo uma rota em src/App.tsx)? Pode, mas explique na descrição do PR.'],
+    ['Use os contratos do projeto', "import { Barbearia } from '@/domain'", 'Os tipos e interfaces compartilhados ficam em src/domain/. Ainda não há API? Faça um mock dentro da sua própria feature.'],
+    ['Abra o PR para a develop', 'gh pr create --base develop', 'Nunca para a main.'],
+    ['Cuide do que é público', null, 'O repositório é público: nunca commite .env, chave ou senha. Precisa mudar um contrato de src/domain? Abra um PR lá e marque o Álamo.']
+  ];
+
+  function renderHow() {
+    var steps = HOW.map(function (s, i) {
+      var kids = [h('div', { class: 'how-head' }, h('span', { class: 'how-n', text: String(i + 1).padStart(2, '0') }), h('span', { class: 'how-t', text: s[0] })), h('p', { text: s[2] })];
+      if (s[1]) {
+        var btn = h('button', { class: 'btn', type: 'button', text: 'Copiar', onclick: function () { copy(s[1], btn); } });
+        kids.splice(1, 0, h('div', { class: 'cmd-row' }, h('pre', { class: 'code', text: s[1] }), btn));
+      }
+      return h('li', { class: 'how' }, kids);
+    });
+    var rows = FOLDERS.map(function (f) {
+      return h('tr', { class: who === f.id ? 'mine' : null }, h('td', { text: f.who }), h('td', { class: 'paths', text: f.paths }));
+    });
+    return h('div', { class: 'panel' },
+      h('section', { class: 'card' },
+        h('h2', { text: 'Como ler esta página' }),
+        h('ul', { class: 'legend' },
+          h('li', { text: 'Verde com visto é feito; círculo vazio é pendente.' }),
+          h('li', { text: 'A etiqueta “GitHub” é conferida sozinha (PR mergeado, pasta existe, dependência instalada). A etiqueta “issue” vira feita quando a issue é fechada.' }),
+          h('li', { text: 'A página só mostra o andamento. Quem trabalha é você, no GitHub; ela se atualiza sozinha.' }))),
+      h('ol', { class: 'steps' }, steps),
+      h('section', { class: 'card' },
+        h('h2', { text: 'Cada um na sua pasta' }),
+        h('div', { class: 'tablewrap' }, h('table', { class: 'folders' },
+          h('thead', null, h('tr', null, h('th', { text: 'Quem' }), h('th', { text: 'Pastas' }))),
+          h('tbody', null, rows)))));
+  }
+
+  function itemEl(i) {
+    return h('li', { class: 'item' + (i.done ? ' done' : '') }, icon(),
+      h('span', { class: 't' },
+        i.href ? h('a', { href: i.href, target: '_blank', rel: 'noopener noreferrer', text: i.text }) : i.text,
+        h('span', { class: 'tag', text: i.tag })));
+  }
+  function devCard(d, mine) {
+    var done = d.items.filter(function (i) { return i.done; }).length;
+    var kids = [h('div', { class: 'dev-head' }, h('h3', { text: d.name }), h('span', { class: 'role', text: d.role }), h('span', { class: 'tally', text: done + '/' + d.items.length }))];
+    if (mine) {
+      var n = nextActionOf(d);
+      kids.push(h('div', { class: 'nextaction' + (n.ok ? ' ok' : '') }, h('strong', { text: n.label }), n.text));
+    }
+    kids.push(h('ul', null, d.items.map(itemEl)));
+    return h('section', { class: 'dev' + (mine ? ' mine' : '') }, kids);
+  }
+
+  function renderTeam() {
+    var all = team();
+    var chips = [['samuel', 'Samuel'], ['maria', 'Maria Clara'], ['dev3', 'Carlos'], ['dev4', 'Kauan'], ['todos', 'Ver todos']].map(function (c) {
+      return h('button', { class: 'chipbtn', type: 'button', 'data-fid': 'who-' + c[0], 'aria-pressed': who === c[0] ? 'true' : 'false',
+        onclick: function () { who = c[0]; try { localStorage.setItem('bc-dev', who); } catch (e) { /* ok */ } render(); } }, c[1]);
+    });
+    var chooser = h('section', { class: 'card chooser' },
+      h('span', { class: 'chooser-label', text: 'Quem é você?' }),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Escolha o seu nome' }, chips));
+    var mineDev = all.find(function (d) { return d.id === who; });
+    if (!mineDev) return h('div', { class: 'panel' }, chooser, all.map(function (d) { return devCard(d, false); }));
+    var rest = all.filter(function (d) { return d.id !== who; });
+    return h('div', { class: 'panel' }, chooser, devCard(mineDev, true),
+      h('details', { class: 'more' }, h('summary', { text: 'Ver o resto do time' }), h('div', { class: 'panel' }, rest.map(function (d) { return devCard(d, false); }))));
+  }
+
+  function renderLeader() {
+    var steps = leaderSteps();
+    var firstPending = steps.findIndex(function (s) { return !s.done; });
+    return h('div', { class: 'panel' },
+      h('p', { class: 'lead', text: 'Só o Álamo faz estes passos. Você acompanha aqui o que está liberando o seu trabalho.' }),
+      steps.map(function (s, i) {
+        var link = s.issue ? issueUrl(s.issue.number) : s.href;
+        var linkText = s.issue ? 'Issue #' + s.issue.number : (s.href ? 'Abrir no GitHub' : null);
+        return h('div', { class: 'stepcard' + (s.done ? ' done' : '') + (i === firstPending ? ' current' : '') },
+          h('div', { class: 'head' }, icon(), h('span', { class: 'title', text: s.title }), h('span', { class: 'tag', text: s.tag })),
+          h('p', { text: s.why }),
+          link ? h('div', { class: 'links' }, h('a', { href: link, target: '_blank', rel: 'noopener noreferrer', text: linkText })) : null,
+          (!s.issue && s.tag === 'issue') ? h('div', { class: 'links', text: 'Issue ainda não criada.' }) : null);
+      }));
+  }
+
+  /* ---------- resumo e render ---------- */
+  function render() {
+    var active = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-fid');
+
+    var steps = leaderSteps();
+    var devs = team();
+    var leaderDone = steps.filter(function (s) { return s.done; }).length;
+    var teamTotal = 0, teamDone = 0;
+    devs.forEach(function (d) { teamTotal += d.items.length; teamDone += d.items.filter(function (i) { return i.done; }).length; });
+    var total = steps.length + teamTotal, done = leaderDone + teamDone;
+    document.getElementById('count').textContent = done + ' de ' + total + ' itens concluídos';
+    document.getElementById('split').textContent = 'Líder ' + leaderDone + '/' + steps.length + '  ·  Time ' + teamDone + '/' + teamTotal;
+    var pole = document.getElementById('pole');
+    pole.setAttribute('aria-valuemax', String(total));
+    pole.setAttribute('aria-valuenow', String(done));
+    pole.setAttribute('aria-label', done + ' de ' + total + ' itens concluídos');
+    document.getElementById('poleFill').style.width = Math.max(4, (done / total) * 100) + '%';
+
+    var next = document.getElementById('next');
+    next.textContent = '';
+    var mineDev = devs.find(function (d) { return d.id === who; });
+    if (mineDev && tab === 'time') {
+      var n = nextActionOf(mineDev);
+      next.append(n.label + ': ', h('strong', { text: n.text }));
+    } else {
+      var fp = steps.findIndex(function (s) { return !s.done; });
+      if (fp >= 0) next.append('Próximo passo do líder: ', h('strong', { text: steps[fp].title }));
+      else next.textContent = 'Todos os passos do líder estão concluídos.';
+    }
+
+    var gen = DATA.generatedAt;
+    document.getElementById('syncLabel').textContent = gen ? 'Atualizado ' + ago(gen) + ' (' + fmtDate(gen) + ')' : '';
+    var stale = gen && (Date.now() - new Date(gen).getTime()) > STALE_MS;
+    var banner = document.getElementById('banner');
+    banner.hidden = !stale;
+    banner.textContent = stale ? 'Estes dados têm mais de 3 horas e podem estar desatualizados. Avise o Álamo.' : '';
+
+    document.querySelectorAll('.tab').forEach(function (t) {
+      t.setAttribute('aria-selected', t.getAttribute('data-tab') === tab ? 'true' : 'false');
+    });
+    var app = document.getElementById('app');
+    app.textContent = '';
+    app.setAttribute('role', 'tabpanel');
+    app.setAttribute('aria-labelledby', 'tab-' + tab);
+    app.append(tab === 'time' ? renderTeam() : tab === 'plano-do-lider' ? renderLeader() : renderHow());
+
+    if (active) { var again = document.querySelector('[data-fid="' + active + '"]'); if (again) again.focus(); }
+  }
+
+  function readHash() {
+    var hsh = location.hash.replace('#', '');
+    tab = (hsh === 'time' || hsh === 'plano-do-lider') ? hsh : 'como-trabalhar';
+    render();
+  }
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      var target = t.getAttribute('data-tab');
+      if (location.hash !== '#' + target) location.hash = target; else readHash();
+    });
+  });
+  window.addEventListener('hashchange', readHash);
+  readHash();
+  setInterval(function () { if (!document.hidden) render(); }, 60000);
+})();
+</script>
+</body>
+</html>

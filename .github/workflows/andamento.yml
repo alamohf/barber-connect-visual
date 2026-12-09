@@ -1,0 +1,64 @@
+name: Andamento
+
+# Painel de andamento publicado no GitHub Pages. Roda a partir da branch padrão (main).
+#
+# SEGURANÇA
+# - Este workflow e os scripts de .github/andamento/ vivem SÓ na main e NÃO fazem checkout da develop:
+#   quem tem papel write poderia trocar o código que roda com permissão de Pages.
+# - Os dados (PRs, issues, branches, README, árvores) são lidos pela API, apenas leitura.
+# - Não há gatilho pull_request nem pull_request_target: nenhum código de PR é executado aqui.
+# - Para manter o painel somente leitura, proteja main e develop (PR obrigatório + revisão de code owner).
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  issues:
+    types: [opened, closed, reopened, assigned, unassigned, deleted, edited]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - name: Checkout da branch atual (main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Coletar o estado do repositório (somente leitura)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/andamento/status.mjs > status.json
+
+      - name: Gerar a página
+        run: node .github/andamento/build.mjs status.json _site
+
+      - name: Enviar o artefato do Pages
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

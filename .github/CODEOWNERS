@@ -1,0 +1,3 @@
+# O painel de andamento e o workflow só mudam com a aprovação do líder.
+# Vale quando a proteção da branch exigir revisão de code owner.
+/.github/ @alamohf

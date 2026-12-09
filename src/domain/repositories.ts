@@ -1,6 +1,6 @@
 import type { Assinatura, SubscriptionTier } from './assinatura';
 import type { Agendamento, NovoAgendamento } from './agendamento';
-import type { Barbearia, BarbeariaProxima, FiltrosBusca } from './barbearia';
+import type { Estabelecimento, EstabelecimentoProximo, FiltrosBusca, TipoEstabelecimento } from './barbearia';
 
 /**
  * Contratos de acesso a dados. Todos assíncronos: a implementação real fala com `api/`
@@ -12,8 +12,9 @@ export interface IBarbeariaRepository {
    * é responsabilidade da implementação (função PostGIS `buscar_barbearias_proximas`),
    * não da UI.
    */
-  buscarProximas(filtros: FiltrosBusca): Promise<BarbeariaProxima[]>;
-  obterPorId(id: string): Promise<Barbearia | undefined>;
+  buscarProximas(filtros: FiltrosBusca): Promise<EstabelecimentoProximo[]>;
+  /** O `id` só é único dentro de cada tabela, por isso o `tipo` é obrigatório. */
+  obterPorId(tipo: TipoEstabelecimento, id: string): Promise<Estabelecimento | undefined>;
 }
 
 export interface IAgendamentoRepository {

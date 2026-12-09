@@ -16,22 +16,22 @@ export interface ServicoBarbearia {
 }
 
 /**
- * Estabelecimento/profissional exibido no mapa e no perfil.
- *
- * PENDENTE (decisão do time): hoje o banco separa `barbearias` e `profissionais`,
- * enquanto o protótipo trata tudo como um registro único. Este contrato segue o protótipo.
- * Se o modelo mudar, ajuste aqui e na implementação de `src/infra/neon/`.
+ * Modelo de dados: DUAS tabelas no Neon (decisão do Álamo em 09/12/2026, issue #14):
+ * `barbearias` e `profissionais` (ver `db/migrations/0001_postgis_flags.sql`).
+ * O campo `tipo` diferencia os dois e é o que o mapa usa para desenhar pins diferentes.
+ * Os `id` vêm de tabelas distintas e podem se repetir: sempre identifique por `tipo` + `id`.
  */
+export type TipoEstabelecimento = 'barbearia' | 'profissional';
+
+/** Barbearia (estabelecimento). Plano, WhatsApp, Libras e Bancada Visual pertencem a ela. */
 export interface Barbearia {
+  tipo: 'barbearia';
   id: string;
   nome: string;
-  profissional: string;
   endereco: string;
   bairro: string;
   cidade: string;
   localizacao: Coordenadas;
-  /** Barbeiro surdo (atende clientes ouvintes pela Bancada Visual). */
-  isDeafProfessional: boolean;
   /** Barbearia inclusiva (atende clientes surdos em Libras). */
   librasSupport: boolean;
   /** Menu visual (Bancada Visual) ativo na cadeira. */
@@ -44,15 +44,30 @@ export interface Barbearia {
   servicos: ServicoBarbearia[];
 }
 
-/** Resultado da busca por proximidade: a barbearia + distância calculada no banco (PostGIS). */
-export interface BarbeariaProxima extends Barbearia {
-  distanciaKm: number;
+/** Profissional autônomo. Não tem plano nem WhatsApp: esses dados são da barbearia. */
+export interface Profissional {
+  tipo: 'profissional';
+  id: string;
+  nome: string;
+  localizacao: Coordenadas;
+  /** Barbeiro surdo (atende clientes ouvintes pela Bancada Visual). */
+  isDeafProfessional: boolean;
 }
+
+export type Estabelecimento = Barbearia | Profissional;
+
+/** Resultado da busca por proximidade: o item + distância calculada no banco (PostGIS). */
+export type BarbeariaProxima = Barbearia & { distanciaKm: number };
+export type ProfissionalProximo = Profissional & { distanciaKm: number };
+export type EstabelecimentoProximo = BarbeariaProxima | ProfissionalProximo;
 
 export interface FiltrosBusca {
   origem: Coordenadas;
   raioKm: RaioKm;
+  /** Só profissionais surdos (filtra `profissionais`). */
   apenasBarbeiroSurdo?: boolean;
+  /** Só barbearias com Libras (filtra `barbearias`). */
   apenasLibras?: boolean;
+  /** Só barbearias com a Bancada Visual ativa (filtra `barbearias`). */
   apenasBancadaVisual?: boolean;
 }

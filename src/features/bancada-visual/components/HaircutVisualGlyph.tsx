@@ -1,7 +1,7 @@
 import React from 'react';
 import type { AcabamentoPezinho, AlturaTopo, BarbaOpcao, PenteLaterais } from '../types';
 
-/** Ícones (SVG) (HaircutVisualGlyph). */
+/** Ícones (SVG)  */
 export type EstiloTopo = 'social' | 'degrade' | 'militar' | 'surfista';
 
 interface GlyphProps {

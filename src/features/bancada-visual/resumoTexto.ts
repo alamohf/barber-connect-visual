@@ -1,7 +1,8 @@
 import {
   ACABAMENTOS_PEZINHO, ALTURAS_TOPO, BARBA_OPCOES, PENTES_LATERAIS, SOBRANCELHA_OPCOES,
 } from './pricing';
-import type { BancadaSelection, CalculoResultado } from './types';
+import type { CalculoCorte } from '@/domain';
+import type { BancadaSelection } from './types';
 
 /** "50 reais", "7 reais e 50 centavos", "1 real". */
 export function valorFalado(valor: number): string {
@@ -24,7 +25,7 @@ export function tempoFalado(min: number): string {
 }
 
 /** Texto lido em voz alta no resumo (acessibilidade). */
-export function textoDoResumo(sel: BancadaSelection, calculo: CalculoResultado, estiloNome: string): string {
+export function textoDoResumo(sel: BancadaSelection, calculo: CalculoCorte, estiloNome: string): string {
   const altura = ALTURAS_TOPO.find((a) => a.id === sel.alturaTopo)?.titulo;
   const pente = PENTES_LATERAIS.find((p) => p.id === sel.penteLaterais)?.titulo;
   const pezinho = ACABAMENTOS_PEZINHO.find((p) => p.id === sel.acabamentoPezinho)?.titulo;

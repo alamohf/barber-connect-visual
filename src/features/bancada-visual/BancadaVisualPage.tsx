@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Monitor } from "lucide-react";
-import { useCustomStyles } from "@/contexts/CustomStylesContext";
-import { BARBA_OPCOES, calcular, fotoBarba } from "./pricing";
+import { BARBA_OPCOES, calculadoraBancada, fotoBarba } from "./pricing";
+import { CORTES_CATALOGO, nomeDoCorte } from "./catalogo";
 import { DEFAULT_SELECTION, type BancadaSelection, type StepId } from "./types";
 import { StepBarba, StepLaterais, StepTopo } from "./components/Steps";
 import { StepTabs } from "./components/StepTabs";
@@ -13,26 +13,21 @@ import { SummaryHighContrast } from "./components/SummaryHighContrast";
 /** Rota /atendimento-visual — 3 passos + resumo. Estado 100% local (sem contexto global, sem localStorage). */
 const BancadaVisualPage = () => {
   const navigate = useNavigate();
-  const { getHaircutStyles } = useCustomStyles();
   const [sel, setSel] = useState<BancadaSelection>(DEFAULT_SELECTION);
   const [step, setStep] = useState<StepId>(1);
   const [resumo, setResumo] = useState(false);
   const [confirmado, setConfirmado] = useState(false);
 
-  const nomeEstilo = useMemo(() => {
-    const styles = getHaircutStyles();
-    return (id: string) => styles.find((s) => s.id === id)?.name ?? id;
-  }, [getHaircutStyles]);
-  const estiloAtual = getHaircutStyles().find((s) => s.id === sel.estiloTopoId);
+  const estiloAtual = CORTES_CATALOGO.find((c) => c.id === sel.estiloTopoId);
   // Foto do painel por passo: perfil nas laterais (passo 2) e a barba escolhida (passo 3).
   const barbaAtual = BARBA_OPCOES.find((b) => b.id === sel.barba);
   const fotoDoPasso =
-    step === 2 && !estiloAtual?.imageData
-      ? { src: `/images/haircuts/${sel.estiloTopoId}-lateral.jpg`, alt: `Foto de perfil do corte ${estiloAtual?.name ?? ""}` }
+    step === 2
+      ? { src: `/images/haircuts/${sel.estiloTopoId}-lateral.jpg`, alt: `Foto de perfil do corte ${estiloAtual?.nome ?? ""}` }
       : step === 3
         ? { src: fotoBarba(sel.barba), alt: `Foto da barba ${barbaAtual?.titulo ?? ""}` }
         : undefined;
-  const calculo = useMemo(() => calcular(sel, nomeEstilo), [sel, nomeEstilo]);
+  const calculo = useMemo(() => calculadoraBancada.calcular(sel), [sel]);
 
   const patch = (p: Partial<BancadaSelection>) =>
     setSel((prev) => ({ ...prev, ...p }));
@@ -46,7 +41,7 @@ const BancadaVisualPage = () => {
       <SummaryHighContrast
         sel={sel}
         calculo={calculo}
-        estiloNome={nomeEstilo(sel.estiloTopoId)}
+        estiloNome={nomeDoCorte(sel.estiloTopoId)}
         confirmado={confirmado}
         onConfirm={() => setConfirmado(true)}
         onKeep={() => setConfirmado(false)}
@@ -104,8 +99,8 @@ const BancadaVisualPage = () => {
           </div>
           <SuaEscolha
             sel={sel}
-            estiloNome={nomeEstilo(sel.estiloTopoId)}
-            foto={estiloAtual?.imageData || estiloAtual?.defaultImage}
+            estiloNome={nomeDoCorte(sel.estiloTopoId)}
+            foto={estiloAtual?.imagem}
             fotoPasso={fotoDoPasso}
             className="order-first lg:order-none lg:col-start-2 lg:row-start-1 lg:sticky lg:top-6"
           />

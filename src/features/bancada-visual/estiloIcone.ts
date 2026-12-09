@@ -1,7 +1,7 @@
 import type { EstiloTopo } from './components/HaircutVisualGlyph';
 
 /**
- * O catálogo existente tem 6 cortes:
+ * O catálogo existente tem 6 cortes e os ícones.:
  * cada corte do catálogo usa o ícone mais parecido.
  */
 export const ESTILO_ICONE: Record<string, EstiloTopo> = {

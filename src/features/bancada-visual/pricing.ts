@@ -1,6 +1,8 @@
+import type { CalculoCorte, ICalculadoraCorte, ItemDetalhado } from '@/domain';
+import { nomeDoCorte } from './catalogo';
 import type {
   AcabamentoPezinho, AlturaTopo, BancadaSelection, BarbaOpcao, SobrancelhaEstilo,
-  CalculoResultado, ItemDetalhado, PenteLaterais,
+  PenteLaterais,
 } from './types';
 
 export interface OpcaoMeta<T extends string> {
@@ -12,8 +14,7 @@ export interface OpcaoMeta<T extends string> {
 }
 
 /**
- * Preços/tempos de altura, pente, pezinho, barba e sobrancelha: copiados do exemplo
- * do líder (CalculadoraCorteService). Edite aqui para ajustar a tabela.
+ * Preços/tempos de altura, pente, pezinho, barba e sobrancelha: 
  */
 export const ALTURAS_TOPO: OpcaoMeta<AlturaTopo>[] = [
   { id: 'baixo', titulo: 'Baixo', subtitulo: 'Bem curto e prático', preco: 0, tempoMin: 0 },
@@ -36,9 +37,7 @@ export const ACABAMENTOS_PEZINHO: OpcaoMeta<AcabamentoPezinho>[] = [
 
 export const BARBA_OPCOES: OpcaoMeta<BarbaOpcao>[] = [
   { id: 'sem_barba', titulo: 'Limpa', subtitulo: 'Rosto completamente liso', preco: 0, tempoMin: 0 },
-  // "Por Fazer" usa o valor de "Aparar / Alinhar" e "Barba Cheia" o de "Barba Completa" 
   { id: 'por_fazer', titulo: 'Por Fazer', subtitulo: 'Barba curta e rente', preco: 20, tempoMin: 15 },
-  // ⚠️ Cavanhaque, Desenhada e Degradê: valores ESTIMADOS — confirmar com os meninos se é esses valores mesmo.
   { id: 'cavanhaque', titulo: 'Cavanhaque', subtitulo: 'Apenas queixo e bigode', preco: 20, tempoMin: 15 },
   { id: 'desenhada', titulo: 'Desenhada', subtitulo: 'Contornos bem definidos', preco: 30, tempoMin: 25 },
   { id: 'degrade', titulo: 'Degradê', subtitulo: 'Transição suave do cabelo', preco: 30, tempoMin: 25 },
@@ -49,19 +48,18 @@ export const BARBA_OPCOES: OpcaoMeta<BarbaOpcao>[] = [
 export const fotoBarba = (id: BarbaOpcao) => `/images/barba/${id}.jpg`;
 export const fotoSobrancelha = (id: SobrancelhaEstilo) => `/images/sobrancelha/${id}.jpg`;
 
-/** Sobrancelha (extra opcional): valor do exemplo  (R$ 15 / 10 min) para todos os estilos. */
+/** Sobrancelha (extra opcional) */
 export const SOBRANCELHA_OPCOES: OpcaoMeta<SobrancelhaEstilo>[] = [
   { id: 'natural', titulo: 'Natural', subtitulo: 'Formato natural, sem grandes alterações', preco: 15, tempoMin: 10 },
   { id: 'arqueada', titulo: 'Arqueada', subtitulo: 'Arco suave que valoriza o olhar', preco: 15, tempoMin: 10 },
   { id: 'reta', titulo: 'Reta', subtitulo: 'Linha reta, transmite um olhar forte', preco: 15, tempoMin: 10 },
   { id: 'caida', titulo: 'Caída', subtitulo: 'Com leve inclinação para baixo', preco: 15, tempoMin: 10 },
   { id: 'alta', titulo: 'Alta', subtitulo: 'Arco marcado, destaca o olhar', preco: 15, tempoMin: 10 },
-  // ⚠️ Com Risca: valor ESTIMADO (detalhe de corte) .
   { id: 'com_risca', titulo: 'Com Risca', subtitulo: 'Sobrancelha com detalhe de corte', preco: 20, tempoMin: 15 },
 ];
 
 /**
- * Base do topo por estilo do CATÁLOGO EXISTENTE 
+ * Base do topo por estilo do CATÁLOGO EXISTENTE (haircutStyles).
  */
 export const ESTILO_BASE: Record<string, { preco: number; tempoMin: number }> = {
   fade: { preco: 45, tempoMin: 40 },
@@ -87,7 +85,7 @@ export const formatarTempo = (min: number) => {
   return m ? `${h} h ${m} min` : `${h} h`;
 };
 
-export function calcular(sel: BancadaSelection, nomeEstilo: (id: string) => string = (id) => id): CalculoResultado {
+export function calcular(sel: BancadaSelection, nomeEstilo: (id: string) => string = (id) => id): CalculoCorte {
   const estilo = ESTILO_BASE[sel.estiloTopoId] ?? ESTILO_FALLBACK;
   const altura = find(ALTURAS_TOPO, sel.alturaTopo, 1);
   const pente = find(PENTES_LATERAIS, sel.penteLaterais, 1);
@@ -120,3 +118,8 @@ export function calcular(sel: BancadaSelection, nomeEstilo: (id: string) => stri
     itensDetalhados,
   };
 }
+
+/** Calculadora da Bancada Visual, no formato do contrato de domínio (`ICalculadoraCorte`). */
+export const calculadoraBancada: ICalculadoraCorte<BancadaSelection> = {
+  calcular: (selecao) => calcular(selecao, nomeDoCorte),
+};

@@ -5,7 +5,8 @@ import {
   formatarMoeda, formatarTempo,
 } from '../pricing';
 import { SUMMARY_COLORS as C } from '../theme';
-import type { BancadaSelection, CalculoResultado } from '../types';
+import type { CalculoCorte } from '@/domain';
+import type { BancadaSelection } from '../types';
 import {
   AlturaTopoGlyph, BarbaGlyph, EstiloTopoGlyph, PenteGlyph,
 } from './HaircutVisualGlyph';
@@ -15,7 +16,7 @@ import { LerResumoButton } from './LerResumoButton';
 
 interface Props {
   sel: BancadaSelection;
-  calculo: CalculoResultado;
+  calculo: CalculoCorte;
   estiloNome: string;
   confirmado: boolean;
   onConfirm: () => void;

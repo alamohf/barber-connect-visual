@@ -1,6 +1,4 @@
-/** Estado local da Bancada Visual 
- * 
-*/
+/** Estado local da Bancada Visual — segue o modelo do exemplo de Alamo (VisualCutSelection). */
 export type AlturaTopo = 'baixo' | 'medio' | 'alto';
 export type PenteLaterais = 'pente0' | 'pente1' | 'pente2' | 'pente3';
 export type AcabamentoPezinho = 'natural' | 'marcado' | 'disfarcado';
@@ -26,16 +24,3 @@ export const DEFAULT_SELECTION: BancadaSelection = {
 };
 
 export type StepId = 1 | 2 | 3;
-
-export interface ItemDetalhado {
-  categoria: string;
-  rotulo: string;
-  precoAdicional: number;
-  tempoAdicionalMin: number;
-}
-
-export interface CalculoResultado {
-  valorTotal: number;
-  tempoEstimadoMin: number;
-  itensDetalhados: ItemDetalhado[];
-}

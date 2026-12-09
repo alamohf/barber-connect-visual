@@ -1,10 +1,11 @@
 import { ArrowLeft, ArrowRight, Clock, Sparkles } from 'lucide-react';
 import { formatarMoeda, formatarTempo } from '../pricing';
-import type { CalculoResultado, StepId } from '../types';
+import type { CalculoCorte } from '@/domain';
+import type { StepId } from '../types';
 
 interface Props {
   step: StepId;
-  calculo: CalculoResultado;
+  calculo: CalculoCorte;
   onBack: () => void;
   onNext: () => void;
   onResumo: () => void;

@@ -1,73 +1,67 @@
-# Welcome to your Lovable project
+# Barber Connect Visual
 
-## Project info
+Aplicativo web de barbearias acessíveis. Ele junta três ideias:
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+- **Mapa bilateral:** o cliente encontra barbearias inclusivas (atendimento em Libras) e barbeiros surdos perto dele, com pins diferentes para cada tipo e filtros.
+- **Bancada Visual:** na cadeira, o cliente escolhe o corte tocando em fotos e vê um resumo em alto contraste (WCAG AAA, 7:1) com valor e tempo estimados. Rota `/atendimento-visual`.
+- **Planos Free e Pro:** o plano Pro tem prioridade no mapa, WhatsApp liberado e Bancada Visual.
 
-## How can I edit this code?
+**Acompanhe o andamento do time:** https://alamohf.github.io/barber-connect-visual/
 
-There are several ways of editing your application.
+## Stack
 
-**Use Lovable**
+React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui, Leaflet (OpenStreetMap) e Neon (PostgreSQL serverless com PostGIS).
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Como rodar
 
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Precisa de Node.js e npm.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+git clone https://github.com/alamohf/barber-connect-visual.git
+cd barber-connect-visual
+git checkout develop
+npm install
+npm run dev      # abre em http://localhost:8080
 ```
 
-**Edit a file directly in GitHub**
+| Comando | Para quê |
+|---|---|
+| `npm run dev` | servidor de desenvolvimento |
+| `npm test` | roda os testes (Vitest) |
+| `npm run lint` | confere o código (ESLint) |
+| `npm run build` | gera a versão de produção |
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### Banco de dados (Neon)
 
-**Use GitHub Codespaces**
+As migrações ficam em `db/migrations/` e os dados de teste em `db/seed/`. O código do servidor lê a conexão da variável `DATABASE_URL`, que vai em um arquivo **`.env` local**. Esse arquivo já está no `.gitignore`.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+> **Nunca commite `.env`, chaves ou senhas.** O repositório é público.
 
-## What technologies are used for this project?
+## Onde cada pessoa trabalha
 
-This project is built with:
+Cada pessoa mexe só na sua pasta. Precisa mexer fora dela? Pode, mas explique na descrição do PR.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+| Quem | Pastas |
+|---|---|
+| Álamo e Samuel (back-end) | `src/domain/`, `src/infra/neon/`, `api/`, `db/` |
+| Maria Clara | `src/features/bancada-visual/` |
+| Carlos | `src/features/mapa/` |
+| Kauan | `src/features/perfil-agendamento/` e `src/features/assinatura/` |
 
-## How can I deploy this project?
+Os tipos e as interfaces compartilhados ficam em `src/domain/` e são importados assim:
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+```ts
+import { Barbearia } from '@/domain';
+```
 
-## Can I connect a custom domain to my Lovable project?
+Ainda não existe a API? Faça um mock **dentro da sua própria feature**, implementando a interface de `@/domain`. Uma feature não importa outra feature. Se duas pessoas precisam do mesmo tipo, ele pertence a `src/domain/`: abra um PR lá e marque o Álamo.
 
-Yes, you can!
+## Fluxo de trabalho
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+1. `git checkout develop && git pull`
+2. `git checkout -b feat/<sua-feature>`
+3. Trabalhe na sua pasta e rode `npm run lint` e `npm test`.
+4. `gh pr create --base develop`, ou abra o PR no GitHub escolhendo a base **`develop`**.
+5. Espere a revisão do Álamo. **Nunca abra PR para a `main`.**
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+A `main` recebe só o que o Álamo promove. O painel de andamento é gerado a partir de `.github/` e só muda por PR para a `main`.

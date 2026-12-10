@@ -4,7 +4,7 @@
  * e validada por teste (`__tests__/contrast.test.ts`).
  */
 export const SUMMARY_COLORS = {
-  bg: '#09090B', // fundo do resumo (igual ao exemplo do líder)
+  bg: '#09090B', // fundo do resumo (igual ao exemplo de Alamo)
   surface: '#18181B', // cartões
   text: '#FFFFFF', // texto principal
   accent: '#FACC15', // amarelo de destaque

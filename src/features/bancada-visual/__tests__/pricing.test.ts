@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { calcular, calculadoraBancada, formatarMoeda, formatarTempo } from '../pricing';
 import { DEFAULT_SELECTION } from '../types';
 
-describe('calcular (valores do exemplo do líder)', () => {
+describe('calcular (valores do exemplo de Alamo)', () => {
   it('seleção padrão: degradê 45 + médio 0 + pente1 0 + disfarçado 5 + sem barba = R$ 50 / 45 min', () => {
     const r = calcular(DEFAULT_SELECTION);
     expect(r.valorTotal).toBe(50);

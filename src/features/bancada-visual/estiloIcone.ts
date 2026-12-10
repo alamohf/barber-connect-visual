@@ -1,7 +1,7 @@
 import type { EstiloTopo } from './components/HaircutVisualGlyph';
 
 /**
- * O catálogo existente tem 6 cortes e os ícones.:
+ * O catálogo (catalogo.ts) tem 6 cortes e os ícones do exemplo de Alamo são 4:
  * cada corte do catálogo usa o ícone mais parecido.
  */
 export const ESTILO_ICONE: Record<string, EstiloTopo> = {

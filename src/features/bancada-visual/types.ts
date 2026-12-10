@@ -6,7 +6,7 @@ export type SobrancelhaEstilo = 'natural' | 'arqueada' | 'reta' | 'caida' | 'alt
 export type BarbaOpcao = 'sem_barba' | 'por_fazer' | 'cavanhaque' | 'desenhada' | 'degrade' | 'barba_completa';
 
 export interface BancadaSelection {
-  estiloTopoId: string; // id de haircutStyles (catálogo existente)
+  estiloTopoId: string; // id de um corte do catálogo (catalogo.ts)
   alturaTopo: AlturaTopo;
   penteLaterais: PenteLaterais;
   acabamentoPezinho: AcabamentoPezinho;

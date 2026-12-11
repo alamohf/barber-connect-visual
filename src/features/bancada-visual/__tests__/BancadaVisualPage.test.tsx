@@ -1,14 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { CustomStylesProvider } from '@/contexts/CustomStylesContext';
 import BancadaVisualPage from '../BancadaVisualPage';
 
 describe('fluxo /atendimento-visual', () => {
   it('3 passos → resumo com valor/tempo → confirmar', () => {
     window.scrollTo = () => {};
     render(
-      <MemoryRouter><CustomStylesProvider><BancadaVisualPage /></CustomStylesProvider></MemoryRouter>,
+      <MemoryRouter><BancadaVisualPage /></MemoryRouter>,
     );
     const click = (n: RegExp) => fireEvent.click(screen.getByRole('button', { name: n }));
 
@@ -25,7 +24,7 @@ describe('fluxo /atendimento-visual', () => {
   it('abas permitem pular direto para um passo', () => {
     window.scrollTo = () => {};
     render(
-      <MemoryRouter><CustomStylesProvider><BancadaVisualPage /></CustomStylesProvider></MemoryRouter>,
+      <MemoryRouter><BancadaVisualPage /></MemoryRouter>,
     );
     fireEvent.click(screen.getByRole('button', { name: /3\. barba/i }));
     expect(screen.getByText(/passo 3a/i)).toBeTruthy();
@@ -34,7 +33,7 @@ describe('fluxo /atendimento-visual', () => {
   it('painel "Sua escolha" acompanha as escolhas', () => {
     window.scrollTo = () => {};
     render(
-      <MemoryRouter><CustomStylesProvider><BancadaVisualPage /></CustomStylesProvider></MemoryRouter>,
+      <MemoryRouter><BancadaVisualPage /></MemoryRouter>,
     );
     const painel = () => screen.getByLabelText('Sua escolha').textContent ?? '';
     expect(painel()).toContain('Degradê');
@@ -68,7 +67,7 @@ describe('fluxo /atendimento-visual', () => {
     (globalThis as unknown as { SpeechSynthesisUtterance: unknown }).SpeechSynthesisUtterance = Utt;
 
     render(
-      <MemoryRouter><CustomStylesProvider><BancadaVisualPage /></CustomStylesProvider></MemoryRouter>,
+      <MemoryRouter><BancadaVisualPage /></MemoryRouter>,
     );
     fireEvent.click(screen.getByRole('button', { name: /próximo passo/i }));
     fireEvent.click(screen.getByRole('button', { name: /próximo passo/i }));

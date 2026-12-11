@@ -1,5 +1,5 @@
 import { Scissors } from 'lucide-react';
-import { useCustomStyles } from '@/contexts/CustomStylesContext';
+import { CORTES_CATALOGO } from '../catalogo';
 import {
   ACABAMENTOS_PEZINHO, ALTURAS_TOPO, BARBA_OPCOES, ESTILO_BASE, ESTILO_FALLBACK,
   PENTES_LATERAIS, SOBRANCELHA_OPCOES, fotoBarba, fotoSobrancelha, formatarMoeda, textoAdicional,
@@ -21,23 +21,22 @@ const H2 = 'text-lg sm:text-xl font-bold text-slate-950 mb-3 flex items-center g
 
 /** Passo 1 — Topo e estilo (estilos vêm do catálogo de cortes existente). */
 export function StepTopo({ sel, onChange }: StepProps) {
-  const { getHaircutStyles } = useCustomStyles();
   return (
     <section className="space-y-6">
       <div>
         <h2 className={H2}><Scissors className="w-5 h-5" aria-hidden /> <span>Passo 1A — Escolha o Estilo do Topo</span></h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {getHaircutStyles().map((s) => {
+          {CORTES_CATALOGO.map((s) => {
             const base = ESTILO_BASE[s.id] ?? ESTILO_FALLBACK;
             return (
               <OptionCard
                 key={s.id}
-                titulo={s.name}
-                subtitulo={s.description}
+                titulo={s.nome}
+                subtitulo={s.descricao}
                 detalhe={`${formatarMoeda(base.preco)} · ${base.tempoMin} min`}
                 icone={
                   <FotoCorte
-                    src={s.imageData || s.defaultImage}
+                    src={s.imagem}
                     alt=""
                     fallback={<EstiloTopoGlyph estilo={iconeDoEstilo(s.id)} className="w-12 h-12" />}
                   />

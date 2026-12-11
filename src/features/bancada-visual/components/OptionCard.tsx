@@ -14,7 +14,7 @@ interface Props {
   className?: string;
 }
 
-/** Card de opção no padrão visual  (slate + amarelo). */
+/** Card de opção no padrão visual do exemplo de Alamo (slate + amarelo). */
 export function OptionCard({
   titulo, subtitulo, detalhe, icone, selected, onClick,
   layout = 'row', iconeEmCaixa = false, badge, className,

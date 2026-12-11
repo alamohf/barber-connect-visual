@@ -1,10 +1,10 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { calcular, formatarMoeda, formatarTempo } from '../pricing';
+import { calcular, calculadoraBancada, formatarMoeda, formatarTempo } from '../pricing';
 import { DEFAULT_SELECTION } from '../types';
 
-describe('calcular (valores do exemplo do líder)', () => {
+describe('calcular (valores do exemplo de Alamo)', () => {
   it('seleção padrão: degradê 45 + médio 0 + pente1 0 + disfarçado 5 + sem barba = R$ 50 / 45 min', () => {
     const r = calcular(DEFAULT_SELECTION);
     expect(r.valorTotal).toBe(50);
@@ -43,5 +43,12 @@ describe('formatação', () => {
     for (const b of BARBA_OPCOES) expect(existsSync(join('public', fotoBarba(b.id)))).toBe(true);
     expect(SOBRANCELHA_OPCOES.map((o) => o.titulo)).toEqual(['Natural', 'Arqueada', 'Reta', 'Caída', 'Alta', 'Com Risca']);
     for (const o of SOBRANCELHA_OPCOES) expect(existsSync(join('public', fotoSobrancelha(o.id)))).toBe(true);
+  });
+
+  it('calculadoraBancada segue o contrato ICalculadoraCorte (@/domain) e usa o nome do catálogo', () => {
+    const r = calculadoraBancada.calcular(DEFAULT_SELECTION);
+    expect(r.valorTotal).toBe(50);
+    expect(r.tempoEstimadoMin).toBe(45);
+    expect(r.itensDetalhados[0].rotulo).toContain('Degradê');
   });
 });

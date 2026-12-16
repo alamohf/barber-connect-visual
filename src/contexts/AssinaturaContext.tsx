@@ -12,6 +12,7 @@ const STORAGE_KEY = "barber-connect-assinatura-tier";
 
 interface AssinaturaContexto {
   tier: SubscriptionTier;
+  tierSimulado: SubscriptionTier | null;
   atualizarPlano: (novoPlano: SubscriptionTier) => void;
 }
 
@@ -19,10 +20,12 @@ const AssinaturaContext = createContext<AssinaturaContexto | undefined>(
   undefined,
 );
 
-function lerPlanoSalvo(): SubscriptionTier {
-  if (typeof window === "undefined") return "free";
+function lerPlanoSalvo(): SubscriptionTier | null {
+  if (typeof window === "undefined") return null;
 
-  return localStorage.getItem(STORAGE_KEY) === "pro" ? "pro" : "free";
+  const salvo = localStorage.getItem(STORAGE_KEY);
+
+  return salvo === "free" || salvo === "pro" ? salvo : null;
 }
 
 export function AssinaturaProvider({
@@ -30,15 +33,20 @@ export function AssinaturaProvider({
 }: {
   children: ReactNode;
 }) {
-  const [tier, setTier] = useState<SubscriptionTier>(lerPlanoSalvo);
+  const [tierSimulado, setTierSimulado] =
+    useState<SubscriptionTier | null>(lerPlanoSalvo);
+
+  const tier: SubscriptionTier = tierSimulado ?? "free";
 
   function atualizarPlano(novoPlano: SubscriptionTier) {
     localStorage.setItem(STORAGE_KEY, novoPlano);
-    setTier(novoPlano);
+    setTierSimulado(novoPlano);
   }
 
   return (
-    <AssinaturaContext.Provider value={{ tier, atualizarPlano }}>
+    <AssinaturaContext.Provider
+      value={{ tier, tierSimulado, atualizarPlano }}
+    >
       {children}
     </AssinaturaContext.Provider>
   );

@@ -14,7 +14,13 @@ import {
 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
+import {
+  podeExibirWhatsapp,
+  type RecursosAcessibilidade,
+} from "@/domain";
 import { barbeariaRepository } from "@/infra";
+import { useAssinatura } from "@/contexts/AssinaturaContext";
+
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -31,7 +37,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { RecursosAcessibilidade } from "@/domain";
 
 const opcoesAcessibilidade: {
   chave: keyof RecursosAcessibilidade;
@@ -68,7 +73,9 @@ const opcoesAcessibilidade: {
 export function PerfilBarbeariaPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+
   const [paywallAberto, setPaywallAberto] = useState(false);
+  const { tierSimulado } = useAssinatura();
 
   const barbeariaId = searchParams.get("id") ?? "1";
 
@@ -103,9 +110,11 @@ export function PerfilBarbeariaPage() {
             <h1 className="text-xl font-bold">
               Não foi possível carregar o perfil
             </h1>
+
             <p className="text-sm text-muted-foreground">
               Verifique se o estabelecimento existe e tente novamente.
             </p>
+
             <Button className="w-full" onClick={() => navigate("/")}>
               Voltar ao início
             </Button>
@@ -115,13 +124,22 @@ export function PerfilBarbeariaPage() {
     );
   }
 
-  const ehPro = barbearia.plano === "pro";
+  const planoAtual = tierSimulado ?? barbearia.plano;
+  const ehPro = podeExibirWhatsapp(planoAtual);
+
   const whatsappValido = (barbearia.whatsapp ?? "").replace(/\D/g, "");
 
   const recursosAtivos = opcoesAcessibilidade.filter((opcao) => {
     const valor = barbearia.recursosAcessibilidade?.[opcao.chave];
-    return valor ?? (opcao.chave === "libras" && barbearia.librasSupport);
+
+    return (
+      valor ??
+      (opcao.chave === "libras" && barbearia.librasSupport)
+    );
   });
+
+  const rotaAssinatura =
+    `/assinatura?recurso=whatsapp&barbeariaId=${encodeURIComponent(barbearia.id)}`;
 
   return (
     <main className="min-h-screen bg-background px-4 py-8 sm:px-6">
@@ -130,9 +148,11 @@ export function PerfilBarbeariaPage() {
           <p className="text-sm font-medium text-primary">
             BARBER CONNECT VISUAL
           </p>
+
           <h1 className="mt-1 text-3xl font-bold">
             Perfil da barbearia
           </h1>
+
           <p className="mt-2 text-muted-foreground">
             Conheça o estabelecimento, seus serviços e recursos de acessibilidade.
           </p>
@@ -150,6 +170,7 @@ export function PerfilBarbeariaPage() {
                   <h2 className="text-2xl font-bold">
                     {barbearia.nome}
                   </h2>
+
                   <Badge variant={ehPro ? "default" : "secondary"}>
                     {ehPro ? "Plano Pro" : "Plano Free"}
                   </Badge>
@@ -164,6 +185,7 @@ export function PerfilBarbeariaPage() {
                   <div className="mt-2 flex items-center gap-2 text-sm">
                     <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
                     <strong>{barbearia.avaliacao.toFixed(1)}</strong>
+
                     <span className="text-muted-foreground">
                       Avaliação
                     </span>
@@ -178,6 +200,7 @@ export function PerfilBarbeariaPage() {
           <CardHeader>
             <CardTitle>Sobre a barbearia</CardTitle>
           </CardHeader>
+
           <CardContent className="space-y-4">
             <p className="leading-relaxed text-muted-foreground">
               {barbearia.bio || "Nenhuma descrição cadastrada."}
@@ -185,8 +208,10 @@ export function PerfilBarbeariaPage() {
 
             <div className="flex items-start gap-3">
               <Clock3 className="mt-0.5 h-5 w-5 text-primary" />
+
               <div>
                 <p className="font-medium">Funcionamento</p>
+
                 <p className="text-sm text-muted-foreground">
                   {barbearia.horarioFuncionamento || "Não informado"}
                 </p>
@@ -201,6 +226,7 @@ export function PerfilBarbeariaPage() {
               <Accessibility className="h-5 w-5 text-primary" />
               <CardTitle>Compromisso com a acessibilidade</CardTitle>
             </div>
+
             <p className="text-sm text-muted-foreground">
               Recursos informados pela própria barbearia.
             </p>
@@ -219,6 +245,7 @@ export function PerfilBarbeariaPage() {
                 >
                   <div className="min-w-0">
                     <p className="font-semibold">{opcao.titulo}</p>
+
                     <p className="mt-1 text-sm text-muted-foreground">
                       {opcao.descricao}
                     </p>
@@ -258,6 +285,7 @@ export function PerfilBarbeariaPage() {
         <Card>
           <CardHeader>
             <CardTitle>Serviços oferecidos</CardTitle>
+
             <p className="text-sm text-muted-foreground">
               Conheça os serviços disponíveis nesta barbearia.
             </p>
@@ -276,6 +304,7 @@ export function PerfilBarbeariaPage() {
                 >
                   <div>
                     <p className="font-semibold">{servico.nome}</p>
+
                     <p className="text-sm text-muted-foreground">
                       Aproximadamente {servico.duracaoMin} minutos
                     </p>
@@ -294,8 +323,10 @@ export function PerfilBarbeariaPage() {
           <CardContent className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
               <MessageCircle className="mt-1 h-6 w-6 text-primary" />
+
               <div>
                 <h3 className="font-bold">Contato pelo WhatsApp</h3>
+
                 <p className="mt-1 text-sm text-muted-foreground">
                   {ehPro
                     ? "Entre em contato diretamente com a barbearia."
@@ -334,8 +365,10 @@ export function PerfilBarbeariaPage() {
           <CardContent className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
               <CalendarDays className="mt-1 h-6 w-6 text-primary" />
+
               <div>
                 <h3 className="font-bold">Agende seu atendimento</h3>
+
                 <p className="mt-1 text-sm text-muted-foreground">
                   Escolha um serviço, uma data e um horário para sua visita.
                 </p>
@@ -359,6 +392,7 @@ export function PerfilBarbeariaPage() {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Recurso exclusivo do plano Pro</DialogTitle>
+
               <DialogDescription>
                 O contato direto pelo WhatsApp é um benefício das
                 barbearias assinantes do plano Pro.
@@ -369,6 +403,7 @@ export function PerfilBarbeariaPage() {
               <p className="font-semibold">
                 Com o plano Pro você tem:
               </p>
+
               <ul className="mt-3 space-y-2">
                 <li>• Contato direto pelo WhatsApp.</li>
                 <li>• Bancada Visual para atendimento.</li>
@@ -387,7 +422,7 @@ export function PerfilBarbeariaPage() {
               <Button
                 onClick={() => {
                   setPaywallAberto(false);
-                  navigate("/assinatura?recurso=whatsapp");
+                  navigate(rotaAssinatura);
                 }}
               >
                 Conhecer plano Pro

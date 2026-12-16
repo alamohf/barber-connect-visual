@@ -1,4 +1,5 @@
 
+import { useQuery } from "@tanstack/react-query";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -9,22 +10,46 @@ import {
   Monitor,
 } from "lucide-react";
 
+import { barbeariaRepository } from "@/infra";
 import { useAssinatura } from "@/contexts/AssinaturaContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 export function AssinaturaPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { tier, atualizarPlano } = useAssinatura();
 
   const recurso = searchParams.get("recurso");
+  const barbeariaId = searchParams.get("barbeariaId");
+
+  const { tier, tierSimulado, atualizarPlano } = useAssinatura();
+
+  const { data: estabelecimento } = useQuery({
+    queryKey: ["barbearia", barbeariaId],
+    queryFn: () =>
+      barbeariaRepository.obterPorId("barbearia", barbeariaId!),
+    enabled: Boolean(barbeariaId),
+  });
+
+  const barbearia =
+    estabelecimento?.tipo === "barbearia" ? estabelecimento : undefined;
+
+  const planoAtual = tierSimulado ?? barbearia?.plano ?? tier;
+
+  const rotaPerfil = barbeariaId
+    ? `/perfil-barbearia?id=${encodeURIComponent(barbeariaId)}`
+    : "/perfil-barbearia";
 
   const destino =
     recurso === "bancada-visual"
       ? "/atendimento-visual"
-      : "/perfil-barbearia";
+      : rotaPerfil;
 
   const nomeRecurso =
     recurso === "bancada-visual"
@@ -40,7 +65,7 @@ export function AssinaturaPage() {
 
   function simularCancelamento() {
     atualizarPlano("free");
-    navigate("/perfil-barbearia", { replace: true });
+    navigate(rotaPerfil, { replace: true });
   }
 
   return (
@@ -63,9 +88,15 @@ export function AssinaturaPage() {
             aos seus clientes.
           </p>
 
-          {tier === "free" && (
+          {planoAtual === "free" && (
             <p className="text-sm text-muted-foreground">
               Você tentou acessar: <strong>{nomeRecurso}</strong>.
+            </p>
+          )}
+
+          {barbearia && (
+            <p className="text-sm text-muted-foreground">
+              Estabelecimento: <strong>{barbearia.nome}</strong>
             </p>
           )}
         </header>
@@ -74,9 +105,7 @@ export function AssinaturaPage() {
           <Card>
             <CardHeader>
               <CardTitle>Plano Free</CardTitle>
-              <p className="text-sm text-muted-foreground">
-                Gratuito
-              </p>
+              <p className="text-sm text-muted-foreground">Gratuito</p>
             </CardHeader>
 
             <CardContent className="space-y-4">
@@ -101,7 +130,7 @@ export function AssinaturaPage() {
                 </p>
               </div>
 
-              {tier === "free" && (
+              {planoAtual === "free" && (
                 <Badge variant="outline">Seu plano atual</Badge>
               )}
             </CardContent>
@@ -141,7 +170,7 @@ export function AssinaturaPage() {
                 </p>
               </div>
 
-              {tier === "free" ? (
+              {planoAtual === "free" ? (
                 <Button className="w-full" onClick={simularAtivacao}>
                   Simular ativação do Pro
                 </Button>
@@ -163,7 +192,7 @@ export function AssinaturaPage() {
           </p>
         </div>
 
-        {tier === "pro" && (
+        {planoAtual === "pro" && (
           <div className="text-center">
             <Button variant="outline" onClick={simularCancelamento}>
               Simular cancelamento e voltar ao Free
@@ -172,7 +201,7 @@ export function AssinaturaPage() {
         )}
 
         <div className="text-center">
-          <Button variant="link" onClick={() => navigate("/perfil-barbearia")}>
+          <Button variant="link" onClick={() => navigate(rotaPerfil)}>
             Voltar ao perfil da barbearia
           </Button>
         </div>

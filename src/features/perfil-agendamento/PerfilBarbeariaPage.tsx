@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   Accessibility,
   BadgeCheck,
@@ -8,22 +9,20 @@ import {
   Clock3,
   MapPin,
   MessageCircle,
-  Pencil,
-  Save,
   ShieldCheck,
   Star,
-  X,
 } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
-import type { Barbearia } from "@/domain";
-import { Badge } from "@/components/ui/badge";
+import { barbeariaRepository } from "@/infra";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { useNavigate } from "react-router-dom";
-import { useAssinatura } from "@/contexts/AssinaturaContext";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -32,50 +31,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-
-interface RecursosAcessibilidade {
-  libras: boolean;
-  cadeiraRodas: boolean;
-  comunicacaoEscrita: boolean;
-  ambienteTranquilo: boolean;
-  atendimentoNeurodivergentes: boolean;
-}
-
-interface PerfilLocal extends Barbearia {
-  recursosAcessibilidade: RecursosAcessibilidade;
-}
-
-const perfilInicial: PerfilLocal = {
-  tipo: "barbearia",
-  id: "barbearia-001",
-  nome: "Barbearia Estilo",
-  endereco: "Rua das Flores, 120",
-  bairro: "Centro",
-  cidade: "Mossoró",
-  localizacao: {
-    lat: -5.187,
-    lng: -37.344,
-  },
-  librasSupport: true,
-  visualMenuActive: false,
-  plano: "free",
-  whatsapp: "5584999999999",
-  horarioFuncionamento: "Segunda a sábado, das 08h às 18h",
-  avaliacao: 4.8,
-  bio: "Um espaço preparado para oferecer atendimento de qualidade, respeito e inclusão.",
-  servicos: [
-    { id: "1", nome: "Corte masculino", preco: 35, duracaoMin: 40 },
-    { id: "2", nome: "Barba", preco: 20, duracaoMin: 30 },
-    { id: "3", nome: "Cabelo + barba", preco: 50, duracaoMin: 60 },
-  ],
-  recursosAcessibilidade: {
-    libras: true,
-    cadeiraRodas: true,
-    comunicacaoEscrita: true,
-    ambienteTranquilo: false,
-    atendimentoNeurodivergentes: true,
-  },
-};
+import type { RecursosAcessibilidade } from "@/domain";
 
 const opcoesAcessibilidade: {
   chave: keyof RecursosAcessibilidade;
@@ -110,93 +66,76 @@ const opcoesAcessibilidade: {
 ];
 
 export function PerfilBarbeariaPage() {
-  const { tier } = useAssinatura();
-  const [paywallAberto, setPaywallAberto] = useState(false);
   const navigate = useNavigate();
-  const [perfil, setPerfil] = useState(perfilInicial);
-  const [editando, setEditando] = useState(false);
-  const [rascunho, setRascunho] = useState(perfilInicial);
+  const [searchParams] = useSearchParams();
+  const [paywallAberto, setPaywallAberto] = useState(false);
 
-  const ehPro = tier === "pro";
+  const barbeariaId = searchParams.get("id") ?? "1";
 
-  const atualizarCampo = (
-    campo: keyof PerfilLocal,
-    valor: string,
-  ) => {
-    setRascunho((atual) => ({
-      ...atual,
-      [campo]: valor,
-    }));
-  };
+  const {
+    data: estabelecimento,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["barbearia", barbeariaId],
+    queryFn: () =>
+      barbeariaRepository.obterPorId("barbearia", barbeariaId),
+  });
 
-  const atualizarAcessibilidade = (
-    chave: keyof RecursosAcessibilidade,
-    valor: boolean,
-  ) => {
-    setRascunho((atual) => ({
-      ...atual,
-      recursosAcessibilidade: {
-        ...atual.recursosAcessibilidade,
-        [chave]: valor,
-      },
-      ...(chave === "libras" ? { librasSupport: valor } : {}),
-    }));
-  };
+  const barbearia =
+    estabelecimento?.tipo === "barbearia" ? estabelecimento : undefined;
 
-  const iniciarEdicao = () => {
-    setRascunho(perfil);
-    setEditando(true);
-  };
+  if (isLoading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center px-4">
+        <p className="text-muted-foreground">
+          Carregando perfil da barbearia...
+        </p>
+      </main>
+    );
+  }
 
-  const salvarEdicao = () => {
-    setPerfil(rascunho);
-    setEditando(false);
-  };
+  if (isError || !barbearia) {
+    return (
+      <main className="flex min-h-screen items-center justify-center px-4">
+        <Card className="w-full max-w-md">
+          <CardContent className="space-y-4 p-6 text-center">
+            <h1 className="text-xl font-bold">
+              Não foi possível carregar o perfil
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Verifique se o estabelecimento existe e tente novamente.
+            </p>
+            <Button className="w-full" onClick={() => navigate("/")}>
+              Voltar ao início
+            </Button>
+          </CardContent>
+        </Card>
+      </main>
+    );
+  }
 
-  const cancelarEdicao = () => {
-    setRascunho(perfil);
-    setEditando(false);
-  };
+  const ehPro = barbearia.plano === "pro";
+  const whatsappValido = (barbearia.whatsapp ?? "").replace(/\D/g, "");
 
-  const recursosAtivos = opcoesAcessibilidade.filter(
-    (opcao) => perfil.recursosAcessibilidade[opcao.chave],
-  );
-
-  const whatsappValido = perfil.whatsapp.replace(/\D/g, "");
+  const recursosAtivos = opcoesAcessibilidade.filter((opcao) => {
+    const valor = barbearia.recursosAcessibilidade?.[opcao.chave];
+    return valor ?? (opcao.chave === "libras" && barbearia.librasSupport);
+  });
 
   return (
     <main className="min-h-screen bg-background px-4 py-8 sm:px-6">
       <div className="mx-auto max-w-4xl space-y-6">
-        <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <p className="text-sm font-medium text-primary">
-              BARBER CONNECT VISUAL
-            </p>
-            <h1 className="mt-1 text-3xl font-bold">
-              Perfil da barbearia
-            </h1>
-            <p className="mt-2 text-muted-foreground">
-              Apresente seu estabelecimento e seus recursos de acessibilidade.
-            </p>
-          </div>
-
-          {!editando ? (
-            <Button onClick={iniciarEdicao}>
-              <Pencil className="mr-2 h-4 w-4" />
-              Editar perfil
-            </Button>
-          ) : (
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={cancelarEdicao}>
-                <X className="mr-2 h-4 w-4" />
-                Cancelar
-              </Button>
-              <Button onClick={salvarEdicao}>
-                <Save className="mr-2 h-4 w-4" />
-                Salvar
-              </Button>
-            </div>
-          )}
+        <header>
+          <p className="text-sm font-medium text-primary">
+            BARBER CONNECT VISUAL
+          </p>
+          <h1 className="mt-1 text-3xl font-bold">
+            Perfil da barbearia
+          </h1>
+          <p className="mt-2 text-muted-foreground">
+            Conheça o estabelecimento, seus serviços e recursos de acessibilidade.
+          </p>
         </header>
 
         <Card>
@@ -209,9 +148,8 @@ export function PerfilBarbeariaPage() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-2xl font-bold">
-                    {perfil.nome}
+                    {barbearia.nome}
                   </h2>
-
                   <Badge variant={ehPro ? "default" : "secondary"}>
                     {ehPro ? "Plano Pro" : "Plano Free"}
                   </Badge>
@@ -219,123 +157,43 @@ export function PerfilBarbeariaPage() {
 
                 <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
                   <MapPin className="h-4 w-4 shrink-0" />
-                  {perfil.endereco}, {perfil.bairro} - {perfil.cidade}
+                  {barbearia.endereco}, {barbearia.bairro} - {barbearia.cidade}
                 </p>
 
-                <div className="mt-2 flex items-center gap-2 text-sm">
-                  <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                  <strong>{perfil.avaliacao?.toFixed(1)}</strong>
-                  <span className="text-muted-foreground">
-                    Avaliação demonstrativa
-                  </span>
-                </div>
+                {barbearia.avaliacao !== undefined && (
+                  <div className="mt-2 flex items-center gap-2 text-sm">
+                    <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                    <strong>{barbearia.avaliacao.toFixed(1)}</strong>
+                    <span className="text-muted-foreground">
+                      Avaliação
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {editando ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>Informações da barbearia</CardTitle>
-            </CardHeader>
+        <Card>
+          <CardHeader>
+            <CardTitle>Sobre a barbearia</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="leading-relaxed text-muted-foreground">
+              {barbearia.bio || "Nenhuma descrição cadastrada."}
+            </p>
 
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="nome">Nome da barbearia</Label>
-                <Input
-                  id="nome"
-                  value={rascunho.nome}
-                  onChange={(e) => atualizarCampo("nome", e.target.value)}
-                />
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="endereco">Endereço</Label>
-                  <Input
-                    id="endereco"
-                    value={rascunho.endereco}
-                    onChange={(e) => atualizarCampo("endereco", e.target.value)}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="bairro">Bairro</Label>
-                  <Input
-                    id="bairro"
-                    value={rascunho.bairro}
-                    onChange={(e) => atualizarCampo("bairro", e.target.value)}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="cidade">Cidade</Label>
-                  <Input
-                    id="cidade"
-                    value={rascunho.cidade}
-                    onChange={(e) => atualizarCampo("cidade", e.target.value)}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="horario">Horário de funcionamento</Label>
-                  <Input
-                    id="horario"
-                    value={rascunho.horarioFuncionamento ?? ""}
-                    onChange={(e) =>
-                      atualizarCampo("horarioFuncionamento", e.target.value)
-                    }
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="bio">Descrição</Label>
-                <Textarea
-                  id="bio"
-                  value={rascunho.bio ?? ""}
-                  onChange={(e) => atualizarCampo("bio", e.target.value)}
-                  rows={4}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="whatsapp">WhatsApp com DDD</Label>
-                <Input
-                  id="whatsapp"
-                  value={rascunho.whatsapp ?? ""}
-                  onChange={(e) => atualizarCampo("whatsapp", e.target.value)}
-                  placeholder="5584999999999"
-                />
-                <p className="text-xs text-muted-foreground">
-                  O contato será exibido somente para estabelecimentos Pro.
+            <div className="flex items-start gap-3">
+              <Clock3 className="mt-0.5 h-5 w-5 text-primary" />
+              <div>
+                <p className="font-medium">Funcionamento</p>
+                <p className="text-sm text-muted-foreground">
+                  {barbearia.horarioFuncionamento || "Não informado"}
                 </p>
               </div>
-            </CardContent>
-          </Card>
-        ) : (
-          <Card>
-            <CardHeader>
-              <CardTitle>Sobre a barbearia</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="leading-relaxed text-muted-foreground">
-                {perfil.bio || "Nenhuma descrição cadastrada."}
-              </p>
-
-              <div className="flex items-start gap-3">
-                <Clock3 className="mt-0.5 h-5 w-5 text-primary" />
-                <div>
-                  <p className="font-medium">Funcionamento</p>
-                  <p className="text-sm text-muted-foreground">
-                    {perfil.horarioFuncionamento || "Não informado"}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
+            </div>
+          </CardContent>
+        </Card>
 
         <Card>
           <CardHeader>
@@ -350,9 +208,9 @@ export function PerfilBarbeariaPage() {
 
           <CardContent className="space-y-3">
             {opcoesAcessibilidade.map((opcao) => {
-              const ativo = editando
-                ? rascunho.recursosAcessibilidade[opcao.chave]
-                : perfil.recursosAcessibilidade[opcao.chave];
+              const valor =
+                barbearia.recursosAcessibilidade?.[opcao.chave] ??
+                (opcao.chave === "libras" && barbearia.librasSupport);
 
               return (
                 <div
@@ -366,17 +224,7 @@ export function PerfilBarbeariaPage() {
                     </p>
                   </div>
 
-                  {editando ? (
-                    <input
-                      type="checkbox"
-                      className="h-5 w-5 shrink-0 accent-primary"
-                      checked={ativo}
-                      aria-label={opcao.titulo}
-                      onChange={(e) =>
-                        atualizarAcessibilidade(opcao.chave, e.target.checked)
-                      }
-                    />
-                  ) : ativo ? (
+                  {valor ? (
                     <Badge className="shrink-0 gap-1">
                       <Check className="h-3 w-3" />
                       Disponível
@@ -390,7 +238,7 @@ export function PerfilBarbeariaPage() {
               );
             })}
 
-            {!editando && recursosAtivos.length > 0 && (
+            {recursosAtivos.length > 0 && (
               <div className="flex flex-wrap gap-2 border-t pt-4">
                 {recursosAtivos.map((recurso) => (
                   <Badge
@@ -416,23 +264,29 @@ export function PerfilBarbeariaPage() {
           </CardHeader>
 
           <CardContent className="space-y-3">
-            {perfil.servicos.map((servico) => (
-              <div
-                key={servico.id}
-                className="flex items-center justify-between gap-3 rounded-lg border p-4"
-              >
-                <div>
-                  <p className="font-semibold">{servico.nome}</p>
-                  <p className="text-sm text-muted-foreground">
-                    Aproximadamente {servico.duracaoMin} minutos
+            {barbearia.servicos.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Nenhum serviço cadastrado.
+              </p>
+            ) : (
+              barbearia.servicos.map((servico) => (
+                <div
+                  key={servico.id}
+                  className="flex items-center justify-between gap-3 rounded-lg border p-4"
+                >
+                  <div>
+                    <p className="font-semibold">{servico.nome}</p>
+                    <p className="text-sm text-muted-foreground">
+                      Aproximadamente {servico.duracaoMin} minutos
+                    </p>
+                  </div>
+
+                  <p className="font-bold text-primary">
+                    R$ {servico.preco.toFixed(2).replace(".", ",")}
                   </p>
                 </div>
-
-                <p className="font-bold text-primary">
-                  R$ {servico.preco.toFixed(2).replace(".", ",")}
-                </p>
-              </div>
-            ))}
+              ))
+            )}
           </CardContent>
         </Card>
 
@@ -466,75 +320,81 @@ export function PerfilBarbeariaPage() {
               </Button>
             ) : (
               <Button
-  variant="outline"
-  onClick={() => setPaywallAberto(true)}
->
-  <ShieldCheck className="mr-2 h-4 w-4" />
-  Conhecer plano Pro
-</Button>
+                variant="outline"
+                onClick={() => setPaywallAberto(true)}
+              >
+                <ShieldCheck className="mr-2 h-4 w-4" />
+                Conhecer plano Pro
+              </Button>
             )}
           </CardContent>
         </Card>
 
-        
-<Card>
-  <CardContent className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
-    <div className="flex items-start gap-3">
-      <CalendarDays className="mt-1 h-6 w-6 text-primary" />
-      <div>
-        <h3 className="font-bold">Agende seu atendimento</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Escolha um serviço, uma data e um horário para sua visita.
-        </p>
-      </div>
-    </div>
+        <Card>
+          <CardContent className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-3">
+              <CalendarDays className="mt-1 h-6 w-6 text-primary" />
+              <div>
+                <h3 className="font-bold">Agende seu atendimento</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Escolha um serviço, uma data e um horário para sua visita.
+                </p>
+              </div>
+            </div>
 
-    <Button onClick={() => navigate("/agendamento")}>
-      <CalendarDays className="mr-2 h-4 w-4" />
-      Agendar horário
-    </Button>
-  </CardContent>
-</Card>
+            <Button
+              onClick={() =>
+                navigate(
+                  `/agendamento?barbeariaId=${encodeURIComponent(barbearia.id)}`,
+                )
+              }
+            >
+              <CalendarDays className="mr-2 h-4 w-4" />
+              Agendar horário
+            </Button>
+          </CardContent>
+        </Card>
 
-<Dialog open={paywallAberto} onOpenChange={setPaywallAberto}>
-  <DialogContent>
-    <DialogHeader>
-      <DialogTitle>Recurso exclusivo do plano Pro</DialogTitle>
-      <DialogDescription>
-        O contato direto pelo WhatsApp é um benefício das
-        barbearias assinantes do plano Pro.
-      </DialogDescription>
-    </DialogHeader>
+        <Dialog open={paywallAberto} onOpenChange={setPaywallAberto}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Recurso exclusivo do plano Pro</DialogTitle>
+              <DialogDescription>
+                O contato direto pelo WhatsApp é um benefício das
+                barbearias assinantes do plano Pro.
+              </DialogDescription>
+            </DialogHeader>
 
-    <div className="rounded-lg bg-muted p-4 text-sm">
-      <p className="font-semibold">Com o plano Pro você tem:</p>
-      <ul className="mt-3 space-y-2">
-        <li>• Contato direto pelo WhatsApp.</li>
-        <li>• Bancada Visual para atendimento.</li>
-        <li>• Prioridade no mapa.</li>
-      </ul>
-    </div>
+            <div className="rounded-lg bg-muted p-4 text-sm">
+              <p className="font-semibold">
+                Com o plano Pro você tem:
+              </p>
+              <ul className="mt-3 space-y-2">
+                <li>• Contato direto pelo WhatsApp.</li>
+                <li>• Bancada Visual para atendimento.</li>
+                <li>• Prioridade no mapa.</li>
+              </ul>
+            </div>
 
-    <DialogFooter>
-      <Button
-        variant="outline"
-        onClick={() => setPaywallAberto(false)}
-      >
-        Agora não
-      </Button>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setPaywallAberto(false)}
+              >
+                Agora não
+              </Button>
 
-      <Button
-        onClick={() => {
-          setPaywallAberto(false);
-          navigate("/assinatura?recurso=whatsapp");
-        }}
-      >
-        Conhecer plano Pro
-      </Button>
-    </DialogFooter>
-  </DialogContent>
-</Dialog>
-
+              <Button
+                onClick={() => {
+                  setPaywallAberto(false);
+                  navigate("/assinatura?recurso=whatsapp");
+                }}
+              >
+                Conhecer plano Pro
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </main>
   );

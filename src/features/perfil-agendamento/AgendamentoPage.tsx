@@ -1,104 +1,151 @@
 
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, CalendarDays, CheckCircle2, Clock, Scissors } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import {
+  ArrowLeft,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  Scissors,
+} from "lucide-react";
+
+import {
+  HORARIOS_ATENDIMENTO,
+  HorarioOcupadoError,
+  type Agendamento,
+} from "@/domain";
+import { barbeariaRepository, reservaRepository } from "@/infra";
+
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { NovoAgendamento } from "@/domain";
 
-const barbearia = {
-  id: "barbearia-001",
-  nome: "Barbearia Estilo",
-  servicos: [
-    { id: "1", nome: "Corte masculino", preco: 35, duracaoMin: 40 },
-    { id: "2", nome: "Barba", preco: 20, duracaoMin: 30 },
-    { id: "3", nome: "Cabelo + barba", preco: 50, duracaoMin: 60 },
-  ],
-};
-
-const horarios = [
-  "08:00", "09:00", "10:00", "11:00",
-  "13:00", "14:00", "15:00", "16:00", "17:00",
-];
-
-const STORAGE_KEY = "barber-connect-agendamentos";
+function formatarData(data: string) {
+  return new Date(`${data}T00:00:00`).toLocaleDateString("pt-BR");
+}
 
 export function AgendamentoPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const barbeariaId = searchParams.get("barbeariaId") ?? "1";
 
   const [clienteNome, setClienteNome] = useState("");
   const [servicoId, setServicoId] = useState("");
   const [data, setData] = useState("");
   const [horario, setHorario] = useState("");
-  const [confirmado, setConfirmado] = useState(false);
+  const [confirmado, setConfirmado] = useState<Agendamento | null>(null);
   const [erro, setErro] = useState("");
+  const [salvando, setSalvando] = useState(false);
 
-  const servico = barbearia.servicos.find(
+  const {
+    data: estabelecimento,
+    isLoading: carregandoBarbearia,
+    isError: erroBarbearia,
+  } = useQuery({
+    queryKey: ["barbearia", barbeariaId],
+    queryFn: () => barbeariaRepository.obterPorId("barbearia", barbeariaId),
+  });
+
+  const barbearia =
+    estabelecimento?.tipo === "barbearia" ? estabelecimento : undefined;
+
+  const {
+    data: horariosOcupados = [],
+    isLoading: carregandoHorarios,
+    isError: erroHorarios,
+  } = useQuery({
+    queryKey: ["horariosOcupados", barbeariaId, data],
+    queryFn: () => reservaRepository.horariosOcupados(barbeariaId, data),
+    enabled: Boolean(data && barbearia),
+  });
+
+  const servico = barbearia?.servicos.find(
     (item) => item.id === servicoId,
   );
 
   const dataMinima = useMemo(() => {
     const hoje = new Date();
-    const ano = hoje.getFullYear();
-    const mes = String(hoje.getMonth() + 1).padStart(2, "0");
-    const dia = String(hoje.getDate()).padStart(2, "0");
-    return `${ano}-${mes}-${dia}`;
+
+    return [
+      hoje.getFullYear(),
+      String(hoje.getMonth() + 1).padStart(2, "0"),
+      String(hoje.getDate()).padStart(2, "0"),
+    ].join("-");
   }, []);
 
-  const confirmarAgendamento = () => {
+  async function confirmarAgendamento() {
     setErro("");
 
-    if (!clienteNome.trim() || !servico || !data || !horario) {
-      setErro("Preencha todos os campos para continuar.");
+    if (
+      !barbearia ||
+      !clienteNome.trim() ||
+      clienteNome.trim().length < 2 ||
+      !servico ||
+      !data ||
+      !horario
+    ) {
+      setErro("Preencha corretamente todos os campos.");
       return;
     }
 
-    const novo: NovoAgendamento = {
-      barbeariaId: barbearia.id,
-      barbeariaNome: barbearia.nome,
-      clienteNome: clienteNome.trim(),
-      data,
-      horario,
-      servicoId: servico.id,
-      servico: servico.nome,
-      preco: servico.preco,
-    };
+    if (horariosOcupados.includes(horario)) {
+      setErro("Esse horário já está reservado. Escolha outro.");
+      return;
+    }
 
     try {
-      const salvos = JSON.parse(
-        localStorage.getItem(STORAGE_KEY) || "[]",
-      );
+      setSalvando(true);
 
-      const conflito = salvos.some(
-        (item: NovoAgendamento) =>
-          item.barbeariaId === novo.barbeariaId &&
-          item.data === novo.data &&
-          item.horario === novo.horario,
-      );
+      const resultado = await reservaRepository.reservar({
+        barbeariaId: barbearia.id,
+        servicoId: servico.id,
+        clienteNome: clienteNome.trim(),
+        data,
+        horario,
+      });
 
-      if (conflito) {
-        setErro("Esse horário já está reservado. Escolha outro.");
-        return;
+      setConfirmado(resultado);
+    } catch (error) {
+      if (error instanceof HorarioOcupadoError) {
+        setErro("Esse horário acabou de ser reservado. Escolha outro.");
+      } else {
+        setErro(
+          error instanceof Error
+            ? error.message
+            : "Não foi possível realizar o agendamento.",
+        );
       }
-
-      const agendamento = {
-        ...novo,
-        id: crypto.randomUUID(),
-        criadoEm: new Date().toISOString(),
-      };
-
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify([...salvos, agendamento]),
-      );
-
-      setConfirmado(true);
-    } catch {
-      setErro("Não foi possível salvar o agendamento.");
+    } finally {
+      setSalvando(false);
     }
-  };
+  }
+
+  if (carregandoBarbearia) {
+    return (
+      <main className="flex min-h-screen items-center justify-center">
+        Carregando barbearia...
+      </main>
+    );
+  }
+
+  if (erroBarbearia || !barbearia) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-4">
+        <p>Não foi possível encontrar essa barbearia.</p>
+        <Button onClick={() => navigate("/mapa")}>
+          Voltar ao mapa
+        </Button>
+      </main>
+    );
+  }
 
   if (confirmado) {
     return (
@@ -106,24 +153,35 @@ export function AgendamentoPage() {
         <Card className="mx-auto max-w-lg">
           <CardContent className="space-y-5 p-8 text-center">
             <CheckCircle2 className="mx-auto h-16 w-16 text-green-600" />
-            <h1 className="text-2xl font-bold">Agendamento confirmado!</h1>
+
+            <h1 className="text-2xl font-bold">
+              Agendamento confirmado!
+            </h1>
+
             <p className="text-muted-foreground">
-              Seu horário foi registrado nesta demonstração.
+              Seu horário foi registrado com sucesso.
             </p>
 
             <div className="rounded-lg bg-muted p-4 text-left text-sm">
-              <p><strong>Barbearia:</strong> {barbearia.nome}</p>
-              <p><strong>Cliente:</strong> {clienteNome}</p>
-              <p><strong>Serviço:</strong> {servico?.nome}</p>
-              <p><strong>Data:</strong> {data}</p>
-              <p><strong>Horário:</strong> {horario}</p>
+              <p><strong>Barbearia:</strong> {confirmado.barbeariaNome}</p>
+              <p><strong>Cliente:</strong> {confirmado.clienteNome}</p>
+              <p><strong>Serviço:</strong> {confirmado.servico}</p>
+              <p><strong>Data:</strong> {formatarData(confirmado.data)}</p>
+              <p><strong>Horário:</strong> {confirmado.horario}</p>
               <p>
-                <strong>Valor:</strong> R$ {servico?.preco.toFixed(2)}
+                <strong>Valor:</strong>{" "}
+                R$ {confirmado.preco.toFixed(2).replace(".", ",")}
+              </p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Código: {confirmado.id}
               </p>
             </div>
 
-            <Button className="w-full" onClick={() => navigate("/")}>
-              Voltar ao início
+            <Button
+              className="w-full"
+              onClick={() => navigate(`/perfil-barbearia?id=${barbeariaId}`)}
+            >
+              Voltar ao perfil
             </Button>
           </CardContent>
         </Card>
@@ -143,7 +201,9 @@ export function AgendamentoPage() {
           <p className="text-sm font-medium text-primary">
             BARBER CONNECT VISUAL
           </p>
-          <h1 className="mt-2 text-3xl font-bold">Agendar atendimento</h1>
+          <h1 className="mt-2 text-3xl font-bold">
+            Agendar atendimento
+          </h1>
           <p className="mt-2 text-muted-foreground">
             Escolha o serviço, a data e o horário desejados.
           </p>
@@ -153,6 +213,7 @@ export function AgendamentoPage() {
           <CardHeader>
             <CardTitle>{barbearia.nome}</CardTitle>
           </CardHeader>
+
           <CardContent className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="cliente">Nome do cliente</Label>
@@ -161,11 +222,13 @@ export function AgendamentoPage() {
                 value={clienteNome}
                 onChange={(e) => setClienteNome(e.target.value)}
                 placeholder="Digite seu nome"
+                maxLength={60}
               />
             </div>
 
             <div className="space-y-3">
               <Label>Escolha o serviço</Label>
+
               {barbearia.servicos.map((item) => (
                 <button
                   key={item.id}
@@ -186,6 +249,7 @@ export function AgendamentoPage() {
                       </p>
                     </div>
                   </div>
+
                   <strong>
                     R$ {item.preco.toFixed(2).replace(".", ",")}
                   </strong>
@@ -198,6 +262,7 @@ export function AgendamentoPage() {
                 <CalendarDays className="mr-2 inline h-4 w-4" />
                 Data do atendimento
               </Label>
+
               <Input
                 id="data"
                 type="date"
@@ -216,24 +281,40 @@ export function AgendamentoPage() {
                 Escolha o horário
               </Label>
 
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                {horarios.map((hora) => (
-                  <Button
-                    key={hora}
-                    type="button"
-                    variant={horario === hora ? "default" : "outline"}
-                    disabled={!data}
-                    onClick={() => setHorario(hora)}
-                  >
-                    {hora}
-                  </Button>
-                ))}
-              </div>
-              {!data && (
-                <p className="text-xs text-muted-foreground">
-                  Selecione uma data para escolher o horário.
+              {carregandoHorarios && (
+                <p className="text-sm text-muted-foreground">
+                  Consultando horários disponíveis...
                 </p>
               )}
+
+              {erroHorarios && (
+                <p role="alert" className="text-sm text-destructive">
+                  Não foi possível consultar os horários. Tente novamente.
+                </p>
+              )}
+
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                {HORARIOS_ATENDIMENTO.map((hora) => {
+                  const ocupado = horariosOcupados.includes(hora);
+
+                  return (
+                    <Button
+                      key={hora}
+                      type="button"
+                      variant={horario === hora ? "default" : "outline"}
+                      disabled={
+                        !data ||
+                        carregandoHorarios ||
+                        erroHorarios ||
+                        ocupado
+                      }
+                      onClick={() => setHorario(hora)}
+                    >
+                      {ocupado ? `${hora} · Ocupado` : hora}
+                    </Button>
+                  );
+                })}
+              </div>
             </div>
 
             {servico && (
@@ -258,9 +339,10 @@ export function AgendamentoPage() {
             <Button
               className="w-full"
               size="lg"
-              onClick={confirmarAgendamento}
+              disabled={salvando || carregandoHorarios || erroHorarios}
+              onClick={() => void confirmarAgendamento()}
             >
-              Confirmar agendamento
+              {salvando ? "Confirmando..." : "Confirmar agendamento"}
             </Button>
           </CardContent>
         </Card>

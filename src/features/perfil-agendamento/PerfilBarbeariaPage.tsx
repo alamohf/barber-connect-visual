@@ -23,6 +23,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useNavigate } from "react-router-dom";
+import { useAssinatura } from "@/contexts/AssinaturaContext";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface RecursosAcessibilidade {
   libras: boolean;
@@ -101,12 +110,14 @@ const opcoesAcessibilidade: {
 ];
 
 export function PerfilBarbeariaPage() {
+  const { tier } = useAssinatura();
+  const [paywallAberto, setPaywallAberto] = useState(false);
   const navigate = useNavigate();
   const [perfil, setPerfil] = useState(perfilInicial);
   const [editando, setEditando] = useState(false);
   const [rascunho, setRascunho] = useState(perfilInicial);
 
-  const ehPro = perfil.plano === "pro";
+  const ehPro = tier === "pro";
 
   const atualizarCampo = (
     campo: keyof PerfilLocal,
@@ -454,18 +465,19 @@ export function PerfilBarbeariaPage() {
                 Conversar
               </Button>
             ) : (
-              <Button variant="outline" disabled>
-                <ShieldCheck className="mr-2 h-4 w-4" />
-                Recurso Pro
-              </Button>
+              <Button
+  variant="outline"
+  onClick={() => setPaywallAberto(true)}
+>
+  <ShieldCheck className="mr-2 h-4 w-4" />
+  Conhecer plano Pro
+</Button>
             )}
           </CardContent>
         </Card>
 
-        <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-          <CalendarDays className="mb-2 h-5 w-5 text-primary" />
-          <strong className="block text-foreground">
-            <Card>
+        
+<Card>
   <CardContent className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
     <div className="flex items-start gap-3">
       <CalendarDays className="mt-1 h-6 w-6 text-primary" />
@@ -483,9 +495,46 @@ export function PerfilBarbeariaPage() {
     </Button>
   </CardContent>
 </Card>
-          </strong>
-          A funcionalidade de agendamento será desenvolvida na próxima etapa.
-        </div>
+
+<Dialog open={paywallAberto} onOpenChange={setPaywallAberto}>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Recurso exclusivo do plano Pro</DialogTitle>
+      <DialogDescription>
+        O contato direto pelo WhatsApp é um benefício das
+        barbearias assinantes do plano Pro.
+      </DialogDescription>
+    </DialogHeader>
+
+    <div className="rounded-lg bg-muted p-4 text-sm">
+      <p className="font-semibold">Com o plano Pro você tem:</p>
+      <ul className="mt-3 space-y-2">
+        <li>• Contato direto pelo WhatsApp.</li>
+        <li>• Bancada Visual para atendimento.</li>
+        <li>• Prioridade no mapa.</li>
+      </ul>
+    </div>
+
+    <DialogFooter>
+      <Button
+        variant="outline"
+        onClick={() => setPaywallAberto(false)}
+      >
+        Agora não
+      </Button>
+
+      <Button
+        onClick={() => {
+          setPaywallAberto(false);
+          navigate("/assinatura?recurso=whatsapp");
+        }}
+      >
+        Conhecer plano Pro
+      </Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
+
       </div>
     </main>
   );

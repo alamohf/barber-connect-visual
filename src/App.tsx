@@ -32,6 +32,7 @@ import {
   AgendamentoPage,
 } from "@/features/perfil-agendamento";
 import { AssinaturaPage } from "@/features/assinatura";
+import { MapaPage } from "@/features/mapa";
 
 const queryClient = new QueryClient();
 
@@ -88,6 +89,8 @@ const App = () => (
                   path="/atendimento-visual"
                   element={<BancadaVisualProtegida />}
                 />
+
+                <Route path="/mapa" element={<MapaPage />} />
 
                 <Route path="*" element={<NotFound />} />
               </Routes>

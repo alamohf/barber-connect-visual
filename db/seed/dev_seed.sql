@@ -5,5 +5,9 @@ insert into barbearias (nome, location, libras_support, visual_menu_active, subs
 insert into profissionais (nome, location, is_deaf_professional) values
   ('Profissional Teste', st_setsrid(st_makepoint(-37.3450, -5.1890), 4326)::geography, true);
 
--- Teste: raio de 5 km a partir do centro. Deve listar a barbearia 'pro' primeiro.
-select * from buscar_barbearias_proximas(-5.1878, -37.3441, 5);
+
+insert into assinaturas (barbearia_id, tier, inicio_em)
+select id, 'pro', now() from barbearias where nome = 'Barbearia Centro (teste)';
+
+insert into assinaturas (barbearia_id, tier)
+select id, 'free' from barbearias where nome = 'Barbearia Bairro (teste)';

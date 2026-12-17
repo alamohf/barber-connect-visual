@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -8,24 +7,52 @@ import {
 
 import type { SubscriptionTier } from "@/domain";
 
-const STORAGE_KEY = "barber-connect-assinatura-tier";
+const STORAGE_KEY = "barber-connect-assinaturas-simuladas";
+
+type PlanosSimulados = Record<string, SubscriptionTier>;
 
 interface AssinaturaContexto {
-  tier: SubscriptionTier;
-  tierSimulado: SubscriptionTier | null;
-  atualizarPlano: (novoPlano: SubscriptionTier) => void;
+  planosSimulados: PlanosSimulados;
+  atualizarPlano: (
+    barbeariaId: string,
+    novoPlano: SubscriptionTier,
+  ) => void;
 }
 
 const AssinaturaContext = createContext<AssinaturaContexto | undefined>(
   undefined,
 );
 
-function lerPlanoSalvo(): SubscriptionTier | null {
-  if (typeof window === "undefined") return null;
+function lerPlanosSalvos(): PlanosSimulados {
+  if (typeof window === "undefined") return {};
 
-  const salvo = localStorage.getItem(STORAGE_KEY);
+  try {
+    const salvo = localStorage.getItem(STORAGE_KEY);
 
-  return salvo === "free" || salvo === "pro" ? salvo : null;
+    if (!salvo) return {};
+
+    const dados: unknown = JSON.parse(salvo);
+
+    if (
+      typeof dados !== "object" ||
+      dados === null ||
+      Array.isArray(dados)
+    ) {
+      return {};
+    }
+
+    const planos: PlanosSimulados = {};
+
+    for (const [id, plano] of Object.entries(dados)) {
+      if (plano === "free" || plano === "pro") {
+        planos[id] = plano;
+      }
+    }
+
+    return planos;
+  } catch {
+    return {};
+  }
 }
 
 export function AssinaturaProvider({
@@ -33,19 +60,35 @@ export function AssinaturaProvider({
 }: {
   children: ReactNode;
 }) {
-  const [tierSimulado, setTierSimulado] =
-    useState<SubscriptionTier | null>(lerPlanoSalvo);
+  const [planosSimulados, setPlanosSimulados] =
+    useState<PlanosSimulados>(lerPlanosSalvos);
 
-  const tier: SubscriptionTier = tierSimulado ?? "free";
+  function atualizarPlano(
+    barbeariaId: string,
+    novoPlano: SubscriptionTier,
+  ) {
+    if (!barbeariaId.trim()) return;
 
-  function atualizarPlano(novoPlano: SubscriptionTier) {
-    localStorage.setItem(STORAGE_KEY, novoPlano);
-    setTierSimulado(novoPlano);
+    const atualizados = {
+      ...planosSimulados,
+      [barbeariaId]: novoPlano,
+    };
+
+    setPlanosSimulados(atualizados);
+
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(atualizados),
+      );
+    } catch {
+      // A alteração continua válida durante esta sessão.
+    }
   }
 
   return (
     <AssinaturaContext.Provider
-      value={{ tier, tierSimulado, atualizarPlano }}
+      value={{ planosSimulados, atualizarPlano }}
     >
       {children}
     </AssinaturaContext.Provider>

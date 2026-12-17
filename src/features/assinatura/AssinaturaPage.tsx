@@ -1,4 +1,3 @@
-
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import {
@@ -28,9 +27,12 @@ export function AssinaturaPage() {
   const recurso = searchParams.get("recurso");
   const barbeariaId = searchParams.get("barbeariaId");
 
-  const { tier, tierSimulado, atualizarPlano } = useAssinatura();
+  const { planosSimulados, atualizarPlano } = useAssinatura();
 
-  const { data: estabelecimento } = useQuery({
+  const {
+    data: estabelecimento,
+    isLoading,
+  } = useQuery({
     queryKey: ["barbearia", barbeariaId],
     queryFn: () =>
       barbeariaRepository.obterPorId("barbearia", barbeariaId!),
@@ -40,15 +42,19 @@ export function AssinaturaPage() {
   const barbearia =
     estabelecimento?.tipo === "barbearia" ? estabelecimento : undefined;
 
-  const planoAtual = tierSimulado ?? barbearia?.plano ?? tier;
+  const planoAtual = barbeariaId
+    ? planosSimulados[barbeariaId] ?? barbearia?.plano ?? "free"
+    : "free";
 
   const rotaPerfil = barbeariaId
     ? `/perfil-barbearia?id=${encodeURIComponent(barbeariaId)}`
-    : "/perfil-barbearia";
+    : "/";
 
   const destino =
     recurso === "bancada-visual"
-      ? "/atendimento-visual"
+      ? barbeariaId
+        ? `/atendimento-visual?barbearia=${encodeURIComponent(barbeariaId)}`
+        : "/atendimento-visual"
       : rotaPerfil;
 
   const nomeRecurso =
@@ -58,20 +64,30 @@ export function AssinaturaPage() {
         ? "Contato direto pelo WhatsApp"
         : "Recursos exclusivos do Pro";
 
+  const podeSimular = Boolean(barbeariaId && barbearia && !isLoading);
+
   function simularAtivacao() {
-    atualizarPlano("pro");
+    if (!barbeariaId || !barbearia) return;
+
+    atualizarPlano(barbeariaId, "pro");
     navigate(destino, { replace: true });
   }
 
   function simularCancelamento() {
-    atualizarPlano("free");
+    if (!barbeariaId || !barbearia) return;
+
+    atualizarPlano(barbeariaId, "free");
     navigate(rotaPerfil, { replace: true });
+  }
+
+  function voltar() {
+    navigate(rotaPerfil);
   }
 
   return (
     <main className="min-h-screen bg-background px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-4xl space-y-8">
-        <Button variant="ghost" onClick={() => navigate(-1)}>
+        <Button variant="ghost" onClick={voltar}>
           <ArrowLeft className="mr-2 h-4 w-4" />
           Voltar
         </Button>
@@ -171,7 +187,11 @@ export function AssinaturaPage() {
               </div>
 
               {planoAtual === "free" ? (
-                <Button className="w-full" onClick={simularAtivacao}>
+                <Button
+                  className="w-full"
+                  onClick={simularAtivacao}
+                  disabled={!podeSimular}
+                >
                   Simular ativação do Pro
                 </Button>
               ) : (
@@ -192,7 +212,14 @@ export function AssinaturaPage() {
           </p>
         </div>
 
-        {planoAtual === "pro" && (
+        {!barbeariaId && (
+          <p className="text-center text-sm text-muted-foreground">
+            Para simular a ativação, acesse esta tela a partir do perfil
+            de uma barbearia.
+          </p>
+        )}
+
+        {planoAtual === "pro" && barbeariaId && (
           <div className="text-center">
             <Button variant="outline" onClick={simularCancelamento}>
               Simular cancelamento e voltar ao Free
@@ -201,8 +228,10 @@ export function AssinaturaPage() {
         )}
 
         <div className="text-center">
-          <Button variant="link" onClick={() => navigate(rotaPerfil)}>
-            Voltar ao perfil da barbearia
+          <Button variant="link" onClick={voltar}>
+            {barbeariaId
+              ? "Voltar ao perfil da barbearia"
+              : "Voltar ao início"}
           </Button>
         </div>
       </div>

@@ -1,4 +1,3 @@
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -108,9 +107,15 @@ describe("PerfilBarbeariaPage - acesso ao WhatsApp", () => {
         name: /Conversar/i,
       }),
     ).not.toBeInTheDocument();
+
+    expect(
+      screen.queryByRole("button", {
+        name: /Editar perfil/i,
+      }),
+    ).not.toBeInTheDocument();
   });
 
-  it("plano Pro: exibe o botão de conversa e não apresenta o paywall", async () => {
+  it("plano Pro com WhatsApp: exibe o botão de conversa", async () => {
     obterPorIdMock.mockResolvedValue(criarBarbearia("pro"));
 
     renderizarPerfil();
@@ -124,6 +129,27 @@ describe("PerfilBarbeariaPage - acesso ao WhatsApp", () => {
     expect(
       screen.queryByRole("button", {
         name: /Conhecer plano Pro/i,
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("plano Pro sem número: apresenta aviso em vez de botão desabilitado", async () => {
+    const barbearia = criarBarbearia("pro");
+    barbearia.whatsapp = undefined;
+
+    obterPorIdMock.mockResolvedValue(barbearia);
+
+    renderizarPerfil();
+
+    expect(
+      await screen.findByRole("status"),
+    ).toHaveTextContent(
+      "O número do WhatsApp será exibido com a assinatura real.",
+    );
+
+    expect(
+      screen.queryByRole("button", {
+        name: /Conversar/i,
       }),
     ).not.toBeInTheDocument();
   });

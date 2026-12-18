@@ -17,6 +17,7 @@ vi.mock("react-leaflet", () => ({
   CircleMarker: () => null,
   Marker: () => null,
   Popup: () => null,
+  Tooltip: () => null,
   useMap: () => ({ setView: () => {} }),
   useMapEvents: () => null,
 }));

@@ -40,7 +40,7 @@
     --input: 214 32% 91%;
     --ring: 217 91% 53%;
 
-    --radius: 1rem;
+    --radius: 0.5rem;
 
     /* Cores customizadas para o app */
     --success: 142 76% 36%;
@@ -87,8 +87,40 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    @apply bg-slate-50 text-slate-900 antialiased selection:bg-amber-200 selection:text-slate-950;
+    font-family: "DM Sans", system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3 {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+
+  .barber-custom-pin {
+    background: transparent;
+    border: none;
+  }
+
+  .leaflet-container {
+    font-family: "DM Sans", system-ui, sans-serif;
+    z-index: 1;
+  }
+
+  .leaflet-control-attribution {
+    font-size: 10px !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 

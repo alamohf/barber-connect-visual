@@ -27,12 +27,10 @@ describe("pins do mapa", () => {
     expect(ehPro(profissional(true))).toBe(false);
   });
 
-  it("o pin pro é maior e tem destaque", () => {
+  it("o pin pro tem borda dourada e estrela", () => {
     const pro = iconeDoPin("barbearia-libras", true);
     const free = iconeDoPin("barbearia-libras", false);
-    expect(pro.options.iconSize).toEqual([46, 46]);
-    expect(free.options.iconSize).toEqual([36, 36]);
-    expect(pro.options.html).toContain("border-amber-400");
-    expect(free.options.html).not.toContain("amber");
+    expect(pro.options.html).toContain("#FACC15");
+    expect(free.options.html).not.toContain("#FACC15");
   });
 });

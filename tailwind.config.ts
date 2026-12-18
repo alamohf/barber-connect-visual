@@ -14,6 +14,13 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ['"DM Sans"', "system-ui", "sans-serif"],
+        display: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+        mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
+      },
+      boxShadow: { xs: "0 1px 2px 0 rgb(0 0 0 / 0.05)" },
+      backdropBlur: { xs: "4px" },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

@@ -12,9 +12,12 @@ vi.mock("react-leaflet", () => ({
     return <div data-testid="mapa" data-centro={inicial.join(",")}>{children}</div>;
   },
   TileLayer: () => null,
+  Circle: () => null,
   CircleMarker: () => null,
   Marker: () => null,
   Popup: () => null,
+  useMap: () => ({ setView: () => {} }),
+  useMapEvents: () => null,
 }));
 vi.mock("../Legenda", () => ({ Legenda: () => null }));
 vi.mock("@/infra", () => ({ barbeariaRepository: { buscarProximas: async () => [] } }));

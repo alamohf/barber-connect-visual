@@ -1,6 +1,6 @@
 # Barber Connect Visual: antes e depois
 
-Estudo de caso de produto de um aplicativo web que conecta clientes surdos a barbearias com atendimento em Libras, e clientes ouvintes a barbeiros surdos. O texto mostra o ponto de partida (09/12/2026), onde o projeto chegou (17/12/2026), as decisões de produto no caminho e o que ainda falta.
+Estudo de caso de produto de um aplicativo web novo (MVP, feito após o pivô de modelo de negócio) que conecta clientes surdos a barbearias com atendimento em Libras, e clientes ouvintes a barbeiros surdos. O texto mostra o ponto de partida (09/12/2026), onde o projeto chegou (17/12/2026), as decisões de produto no caminho e o que ainda falta.
 
 - Site: https://barberconnectv2.vercel.app
 - Código: https://github.com/alamohf/barber-connect-visual
@@ -106,13 +106,15 @@ O pacote cresceu porque um componente antigo importa todos os ícones da bibliot
 
 ## 9. Próximos passos (em ordem)
 
-1. Trocar o `react-router` para a versão 7 e atualizar `vite` e `vitest` (vulnerabilidades que sobram).
-2. Retirar as telas antigas e o componente de ícones dinâmico: tira a duplicidade de fluxos e deve reduzir o pacote em cerca de 35%, a confirmar.
-3. Dividir o pacote por rota, para nenhum bloco passar de 500 kB.
-4. Autenticação real do barbeiro e uma tela para a barbearia gerenciar a própria agenda.
-5. Cobrança real do plano Pro.
-6. Perguntar a cada barbearia quais recursos de acessibilidade oferece, e voltar a exibi-los no perfil.
-7. Medir a busca (meta: 95% em até 1,5 s com 200 usuários) e ativar políticas de segurança por linha no banco.
+1. Dividir o pacote por rota, para nenhum bloco passar de 500 kB.
+2. Privacidade (LGPD): aviso ao lado do campo de nome da reserva, página de privacidade e prazo para apagar reservas antigas. Hoje o nome é gravado sem aviso.
+3. Trocar o `react-router` para a versão 7 e atualizar `vite` e `vitest` (vulnerabilidades que sobram).
+4. Remover o código herdado do sistema anterior (6 páginas e 6 rotas, sem ligação com o app novo) e o componente de ícones dinâmico: deixa o repositório só com o MVP e deve reduzir o pacote em cerca de 35%, a confirmar.
+5. Segurança da API: limite de requisições nas rotas de escrita e cabeçalhos de segurança; hoje a rota pública de reservas não tem limite.
+6. Autenticação real do barbeiro e uma tela para a barbearia gerenciar a própria agenda.
+7. Cobrança real do plano Pro.
+8. Perguntar a cada barbearia quais recursos de acessibilidade oferece, e voltar a exibi-los no perfil.
+9. Medir a busca (meta: 95% em até 1,5 s com 200 usuários) e ativar políticas de segurança por linha no banco.
 
 ## Créditos
 

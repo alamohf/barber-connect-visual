@@ -1,39 +1,26 @@
-import { useState } from "react";
-import { Info, Star } from "lucide-react";
-import { ESTILOS_PIN, type TipoPin } from "./pins";
+import { EarOff, Hand, Star } from "lucide-react";
 
 export function Legenda() {
-  // Aberta por padrão onde há espaço; no celular começa recolhida para não cobrir o mapa.
-  const [aberta] = useState(() => window.matchMedia("(min-width: 640px)").matches);
-
   return (
-    <details
-      open={aberta}
-      className="absolute bottom-6 left-3 z-[1000] max-w-[calc(100%-1.5rem)] rounded-xl border bg-background/95 text-xs text-foreground shadow-lg"
-    >
-      <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm font-semibold">
-        <Info className="h-4 w-4" aria-hidden />
-        Legenda
-      </summary>
-      <ul className="space-y-2 px-3 pb-3">
-        {(Object.keys(ESTILOS_PIN) as TipoPin[]).map((tipo) => {
-          const { rotulo, Icone, classes } = ESTILOS_PIN[tipo];
-          return (
-            <li key={tipo} className="flex items-center gap-2">
-              <span className={`flex h-6 w-6 shrink-0 items-center justify-center text-white ${classes}`}>
-                <Icone size={14} aria-hidden />
+          <div className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-700">
+            <div className="flex items-center gap-1.5 font-medium">
+              <span className="w-5 h-5 rounded-full bg-blue-700 text-white inline-flex items-center justify-center shrink-0">
+                <EarOff className="w-3 h-3" aria-hidden="true" />
               </span>
-              {rotulo}
-            </li>
-          );
-        })}
-        <li className="flex items-center gap-2">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-amber-950">
-            <Star size={14} fill="currentColor" aria-hidden />
-          </span>
-          Assinante Pro
-        </li>
-      </ul>
-    </details>
+              <span>Barbeiro Surdo</span>
+            </div>
+            <div className="flex items-center gap-1.5 font-medium">
+              <span className="w-5 h-5 rounded-full bg-teal-700 text-white inline-flex items-center justify-center shrink-0">
+                <Hand className="w-3 h-3" aria-hidden="true" />
+              </span>
+              <span>Atendimento em Libras</span>
+            </div>
+            <div className="flex items-center gap-1.5 font-medium">
+              <span className="w-5 h-5 rounded-full bg-amber-400 border-2 border-slate-950 text-slate-950 inline-flex items-center justify-center shrink-0">
+                <Star className="w-3 h-3 fill-slate-950" aria-hidden="true" />
+              </span>
+              <span>Plano Pro (Destaque)</span>
+            </div>
+          </div>
   );
 }

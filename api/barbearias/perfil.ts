@@ -15,7 +15,7 @@ export default {
           st_y(b.location::geometry) as latitude,
           st_x(b.location::geometry) as longitude,
           b.libras_support,
-          (b.visual_menu_active and b.subscription_tier = 'pro') as visual_menu_active,
+          b.visual_menu_active, b.profissional, b.is_deaf_professional, b.preco_base,
           b.subscription_tier as plano,
           case when b.subscription_tier = 'pro' then b.whatsapp end as whatsapp,
           b.horario_funcionamento, b.avaliacao, b.bio, b.recursos_acessibilidade

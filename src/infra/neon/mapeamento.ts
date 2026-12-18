@@ -11,6 +11,8 @@ export interface LinhaEstabelecimento {
   libras_support: boolean;
   visual_menu_active: boolean;
   is_deaf_professional?: boolean;
+  profissional?: string | null;
+  preco_base?: string | number | null;
   whatsapp: string | null;
   endereco: string | null;
   bairro: string | null;
@@ -28,6 +30,9 @@ export function paraBarbearia(linha: LinhaEstabelecimento): Barbearia {
     tipo: 'barbearia',
     id: String(linha.id),
     nome: linha.nome,
+    profissional: linha.profissional ?? undefined,
+    isDeafProfessional: linha.is_deaf_professional ?? false,
+    precoBase: linha.preco_base == null ? undefined : Number(linha.preco_base),
     endereco: linha.endereco ?? '',
     bairro: linha.bairro ?? '',
     cidade: linha.cidade ?? '',

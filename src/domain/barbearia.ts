@@ -36,6 +36,11 @@ export interface Barbearia {
   tipo: 'barbearia';
   id: string;
   nome: string;
+  /** Barbeiro responsável, e se ele é surdo. */
+  profissional?: string;
+  isDeafProfessional?: boolean;
+  /** Preço "a partir de" exibido no mapa (R$). */
+  precoBase?: number;
   endereco: string;
   bairro: string;
   cidade: string;

@@ -85,7 +85,7 @@ const BancadaVisualPage = () => {
             className="self-start sm:self-auto min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden />{" "}
-            <span>Voltar ao Início</span>
+            <span>Voltar ao Mapa</span>
           </button>
         </div>
 

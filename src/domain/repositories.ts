@@ -29,6 +29,8 @@ export interface IReservaRepository {
   horariosOcupados(barbeariaId: string, data: string): Promise<string[]>;
   /** Lança `HorarioOcupadoError` se o horário já foi reservado. */
   reservar(pedido: PedidoReserva): Promise<Agendamento>;
+  /** Cancela e libera o horário. O `id` só é conhecido por quem fez a reserva. */
+  cancelar(id: string): Promise<void>;
 }
 
 export interface IAssinaturaRepository {

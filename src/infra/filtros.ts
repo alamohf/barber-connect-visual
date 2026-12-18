@@ -11,7 +11,7 @@ export function aplicarFiltros(
   return itens.filter((item) => {
     const porTipo =
       (!apenasBarbeiroSurdo && !apenasLibras) ||
-      (apenasBarbeiroSurdo && item.tipo === 'profissional' && item.isDeafProfessional) ||
+      (apenasBarbeiroSurdo && item.isDeafProfessional) ||
       (apenasLibras && item.tipo === 'barbearia' && item.librasSupport);
     const porBancada = !apenasBancadaVisual || (item.tipo === 'barbearia' && item.visualMenuActive);
     return porTipo && porBancada;

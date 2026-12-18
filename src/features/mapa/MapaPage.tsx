@@ -135,7 +135,7 @@ export default function MapaPage() {
           </div>
           <button
             type="button"
-            onClick={() => navigate(`/atendimento-visual?barbearia=${encodeURIComponent(exemplo.id)}`)}
+            onClick={() => navigate("/atendimento-visual")}
             className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
           >
             {modo === 'free' ? 'Testar Bloqueio da Bancada' : 'Abrir Bancada Visual'}
@@ -315,7 +315,7 @@ export default function MapaPage() {
                 const barbearia = item.tipo === "barbearia" ? item : undefined;
                 const isPro = ehPro(item);
                 const isSelected = chave === selecionado;
-                const precos = barbearia?.servicos.map((s) => s.preco) ?? [];
+                const precos = barbearia?.precoBase != null ? [barbearia.precoBase] : (barbearia?.servicos.map((s) => s.preco) ?? []);
                 const numero = barbearia && podeExibirWhatsapp(barbearia.plano) ? barbearia.whatsapp?.replace(/\D/g, "") : undefined;
 
                 return (
@@ -341,7 +341,7 @@ export default function MapaPage() {
                             {item.nome}
                           </h3>
                           <p className="text-xs text-slate-600 mt-0.5">
-                            {barbearia ? `${barbearia.endereco} · ${barbearia.bairro}` : "Profissional autônomo"}
+                            {barbearia ? [barbearia.profissional, barbearia.bairro].filter(Boolean).join(" · ") : "Profissional autônomo"}
                           </p>
                         </div>
 
@@ -367,7 +367,7 @@ export default function MapaPage() {
 
                       {/* Indicadores de acessibilidade com ícone + texto */}
                       <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
-                        {item.tipo === "profissional" && item.isDeafProfessional && (
+                        {item.isDeafProfessional && (
                           <span className="inline-flex items-center gap-1 text-blue-800">
                             <EarOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                             <span>Barbeiro Surdo</span>
@@ -426,7 +426,7 @@ export default function MapaPage() {
           key={aberta.id}
           item={aberta}
           onClose={() => setSelecionado(undefined)}
-          onAbrirBancadaVisual={() => navigate(`/atendimento-visual?barbearia=${encodeURIComponent(aberta.id)}`)}
+          onAbrirBancadaVisual={() => navigate("/atendimento-visual")}
         />
       )}
     </main>

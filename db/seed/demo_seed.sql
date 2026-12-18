@@ -2,24 +2,36 @@
 -- ATENÇÃO: apaga barbearias, profissionais, serviços e agendamentos.
 truncate agendamentos, servicos, barbearias, profissionais restart identity cascade;
 
-insert into barbearias (nome, location, libras_support, visual_menu_active, subscription_tier, whatsapp, endereco, bairro, cidade, horario_funcionamento, avaliacao, bio, recursos_acessibilidade) values
-  ('Barbearia Mãos que Falam', st_setsrid(st_makepoint(-37.3425, -5.1902), 4326)::geography, true, true, 'pro', '5500000000000', 'Rua das Acácias, 120', 'Centro', 'Mossoró', 'Seg a Sáb, 08h às 18h', 4.9, 'Equipe fluente em Libras e Bancada Visual em todas as cadeiras.', '{"libras":true,"cadeiraRodas":true,"comunicacaoEscrita":true,"ambienteTranquilo":true,"atendimentoNeurodivergentes":true}'::jsonb),
-  ('Studio Visual Betânia', st_setsrid(st_makepoint(-37.3531, -5.1712), 4326)::geography, false, true, 'pro', '5500000000000', 'Av. do Sol, 890', 'Nova Betânia', 'Mossoró', 'Ter a Sáb, 09h às 20h', 4.8, 'Escolha o corte pela tela, sem precisar explicar em voz alta.', '{"comunicacaoEscrita":true,"ambienteTranquilo":true}'::jsonb),
-  ('Barbearia do Mercado', st_setsrid(st_makepoint(-37.3502, -5.1841), 4326)::geography, true, false, 'free', '5500000000000', 'Praça do Mercado, 45', 'Centro', 'Mossoró', 'Seg a Sáb, 08h às 18h', 4.6, 'Barbearia tradicional com atendimento em Libras.', '{"libras":true,"cadeiraRodas":true}'::jsonb),
-  ('Barbearia Abolição', st_setsrid(st_makepoint(-37.3659, -5.166), 4326)::geography, false, false, 'free', '5500000000000', 'Rua das Palmeiras, 215', 'Abolição', 'Mossoró', 'Seg a Sáb, 08h30 às 18h30', 4.5, 'Corte e barba com hora marcada.', '{}'::jsonb),
-  ('Navalha Alto de São Manoel', st_setsrid(st_makepoint(-37.3208, -5.2043), 4326)::geography, true, false, 'free', '5500000000000', 'Av. Leste, 1500', 'Alto de São Manoel', 'Mossoró', 'Seg a Sex, 09h às 19h', 4.4, 'Atendimento em Libras às terças e quintas.', '{"libras":true}'::jsonb);
-
-insert into profissionais (nome, location, is_deaf_professional) values
-  ('Rafael Lima', st_setsrid(st_makepoint(-37.3472, -5.188), 4326)::geography, true),
-  ('Diego Souza', st_setsrid(st_makepoint(-37.336, -5.1975), 4326)::geography, true),
-  ('Marcos Alves', st_setsrid(st_makepoint(-37.3398, -5.1788), 4326)::geography, false);
+insert into barbearias (nome, profissional, is_deaf_professional, location, libras_support, visual_menu_active, subscription_tier, whatsapp, endereco, bairro, cidade, horario_funcionamento, avaliacao, bio, preco_base) values
+  ('Navalha do Centro', 'Carlos Henrique', false, st_setsrid(st_makepoint(-37.33705, -5.1805), 4326)::geography, true, false, 'free', '5584999112201', 'Rua Coronel Gurgel, 412', 'Centro', 'Mossoró/RN', 'Seg a Sáb · 08h às 19h', 4.7, 'Barbearia tradicional no coração de Mossoró com equipe treinada para atendimento básico em Libras.', 30),
+  ('Studio Silêncio & Estilo', 'Mateus Oliveira (Surdo)', true, st_setsrid(st_makepoint(-37.3281, -5.2035), 4326)::geography, true, true, 'pro', '5584999223302', 'Av. João da Escóssia, 890', 'Nova Betânia', 'Mossoró/RN', 'Ter a Sáb · 09h às 20h', 4.9, 'Barbeiro surdo especialista em degradê e visagismo. Atendimento fluido em Libras e pela Bancada Visual na cadeira.', 40),
+  ('Barbearia Abolição Inclusiva', 'Tiago Fernandes (Surdo)', true, st_setsrid(st_makepoint(-37.3659, -5.166), 4326)::geography, false, true, 'free', '5584999334403', 'Rua Raimundo Leão de Moura, 215', 'Abolição II', 'Mossoró/RN', 'Seg a Sáb · 08h30 às 18h30', 4.8, 'Atendimento visual direto pelo tablet na bancada, eliminando qualquer barreira para clientes ouvintes ou surdos.', 32),
+  ('Barbearia Mãos de Ouro', 'Rafael Rocha (Surdo)', true, st_setsrid(st_makepoint(-37.3173, -5.1607), 4326)::geography, true, true, 'pro', '5584999445504', 'Av. Presidente Dutra, 1540', 'Alto de São Manoel', 'Mossoró/RN', 'Seg a Sáb · 09h às 21h', 5, 'Referência regional em acessibilidade bilateral. Comunicação em Libras e menu visual em alto contraste na cadeira.', 38),
+  ('Corte & Sinal Mossoró', 'Lucas Bezerra', false, st_setsrid(st_makepoint(-37.3861, -5.2305), 4326)::geography, true, true, 'pro', '5584999556605', 'Rua Delfim Moreira, 630', 'Paredões', 'Mossoró/RN', 'Ter a Dom · 09h às 19h', 4.9, 'Barbearia certificada com intérpretes e barbeiros fluentes em Libras, além de cardápio tátil e visual completo.', 35),
+  ('Barbearia Doze Anos', 'Eduardo Silva', false, st_setsrid(st_makepoint(-37.2901, -5.1325), 4326)::geography, true, false, 'free', '5584999667706', 'Rua Melo Franco, 108', 'Doze Anos', 'Mossoró/RN', 'Seg a Sáb · 08h às 18h', 4.5, 'Espaço acolhedor com atendimento sinalizado em Libras para cortes clássicos e barba alinhada.', 28),
+  ('Domínio Visual Barber', 'Gabriel Nogueira (Surdo)', true, st_setsrid(st_makepoint(-37.2721, -5.2605), 4326)::geography, true, true, 'pro', '5584999778807', 'Av. Rio Branco, 2240', 'Santo Antônio', 'Mossoró/RN', 'Seg a Sáb · 09h às 20h', 4.9, 'Liderada por barbeiro surdo com 8 anos de experiência. Bancada interativa que garante zero ruído na definição do estilo.', 42);
 
 insert into servicos (barbearia_id, nome, preco, duracao_min)
 select b.id, s.nome, s.preco, s.duracao_min
-from barbearias b
-cross join (values
-  ('Corte masculino', 35, 40),
-  ('Barba', 20, 30),
-  ('Cabelo + barba', 50, 60)
-) as s(nome, preco, duracao_min)
+from (values
+  ('Navalha do Centro', 'Corte Social ou Máquina', 30, 30),
+  ('Navalha do Centro', 'Corte + Barba Tradicional', 50, 45),
+  ('Navalha do Centro', 'Acabamento e Sobrancelha', 18, 15),
+  ('Studio Silêncio & Estilo', 'Degradê / Fade na Régua', 45, 40),
+  ('Studio Silêncio & Estilo', 'Corte + Barba Terapia', 75, 60),
+  ('Studio Silêncio & Estilo', 'Atendimento Bancada Visual', 40, 35),
+  ('Barbearia Abolição Inclusiva', 'Corte Máquina & Tesoura', 32, 30),
+  ('Barbearia Abolição Inclusiva', 'Aparar e Alinhar Barba', 22, 20),
+  ('Barbearia Mãos de Ouro', 'Corte Personalizado Visual', 38, 35),
+  ('Barbearia Mãos de Ouro', 'Degradê + Navalhado + Barba', 68, 55),
+  ('Barbearia Mãos de Ouro', 'Sobrancelha & Acabamento', 15, 15),
+  ('Corte & Sinal Mossoró', 'Corte Social Clássico', 35, 30),
+  ('Corte & Sinal Mossoró', 'Barba Completa com Toalha Quente', 35, 25),
+  ('Corte & Sinal Mossoró', 'Combo Completo Visual', 65, 50),
+  ('Barbearia Doze Anos', 'Corte Militar / Social', 28, 25),
+  ('Barbearia Doze Anos', 'Corte + Sobrancelha', 38, 35),
+  ('Domínio Visual Barber', 'Degradê / Surfista Visual', 42, 40),
+  ('Domínio Visual Barber', 'Pacote Corte + Barba + Sobrancelha', 78, 60)
+) as s(barbearia, nome, preco, duracao_min)
+join barbearias b on b.nome = s.barbearia
 order by b.id;

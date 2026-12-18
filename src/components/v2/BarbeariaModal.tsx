@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Calendar, CheckCircle2, Clock, Hand, MapPin, MessageCircle, Monitor, Star, X } from "lucide-react";
+import { Calendar, CheckCircle2, Clock, EarOff, Hand, MapPin, MessageCircle, Monitor, Star, X } from "lucide-react";
 import { HORARIOS_ATENDIMENTO, podeExibirWhatsapp, type BarbeariaProxima, type RecursosAcessibilidade } from "@/domain";
 import { barbeariaRepository, reservaRepository } from "@/infra";
 import { useMeusAgendamentos } from "./useMeusAgendamentos";
@@ -63,7 +63,7 @@ export function BarbeariaModal({ item, onClose, onAbrirBancadaVisual }: Props) {
   }).data ?? [];
   const momento = agora();
   const livres = HORARIOS_ATENDIMENTO.filter((h) => !ocupados.includes(h) && (data > momento.data || h > momento.hora));
-  const horario = livres.find((h) => h === escolha) ?? livres[0] ?? "";
+  const horario = livres.find((h) => h === escolha) ?? livres.find((h) => h === "10:30") ?? livres[0] ?? "";
 
   const isPro = podeExibirWhatsapp(barbearia.plano);
   const servicoSelecionado = barbearia.servicos.find((s) => s.id === servicoId) ?? barbearia.servicos[0];
@@ -125,6 +125,11 @@ export function BarbeariaModal({ item, onClose, onAbrirBancadaVisual }: Props) {
               >
                 {barbearia.nome}
               </h2>
+              {barbearia.profissional && (
+                <p className="text-sm text-slate-600 mt-0.5">
+                  Profissional: <span className="font-medium text-slate-900">{barbearia.profissional}</span>
+                </p>
+              )}
             </div>
 
             <button
@@ -162,6 +167,12 @@ export function BarbeariaModal({ item, onClose, onAbrirBancadaVisual }: Props) {
 
           {/* Selos de Acessibilidade */}
           <div className="mt-4 flex flex-wrap gap-2">
+            {barbearia.isDeafProfessional && (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 text-xs font-semibold">
+                <EarOff className="w-3.5 h-3.5 text-blue-700 shrink-0" aria-hidden="true" />
+                <span>Barbeiro Surdo</span>
+              </div>
+            )}
             {barbearia.librasSupport && (
               <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-teal-900 text-xs font-semibold">
                 <Hand className="w-3.5 h-3.5 text-teal-700 shrink-0" aria-hidden="true" />

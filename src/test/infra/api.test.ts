@@ -19,9 +19,9 @@ describe('validação da API', () => {
 
   it('recusa data passada, distante ou horário fora da lista', () => {
     const agora = new Date('2026-12-15T15:00:00Z'); // 12:00 em Mossoró
-    expect(problemaNoHorario('2026-12-15', '11:00', agora)).toMatch(/passou/);
-    expect(problemaNoHorario('2026-12-15', '13:00', agora)).toBeNull();
-    expect(problemaNoHorario('2027-06-01', '13:00', agora)).toMatch(/antecedência/);
+    expect(problemaNoHorario('2026-12-15', '10:30', agora)).toMatch(/passou/);
+    expect(problemaNoHorario('2026-12-15', '13:30', agora)).toBeNull();
+    expect(problemaNoHorario('2027-06-01', '13:30', agora)).toMatch(/antecedência/);
     expect(problemaNoHorario('2026-12-16', '12:00', agora)).toBe('Horário inválido');
     expect(problemaNoHorario('2026-02-30', '09:00', agora)).toBe('Data inválida');
   });

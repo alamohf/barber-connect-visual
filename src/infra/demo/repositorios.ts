@@ -10,29 +10,26 @@ import {
 import { aplicarFiltros } from '../filtros';
 import dados from './dados.json';
 
-const servicos = dados.servicos.map((s, i) => ({ ...s, id: String(i + 1) }));
-
-const barbearias: Barbearia[] = dados.barbearias.map((b, i) => {
-  const pro = b.plano === 'pro';
-  return {
-    tipo: 'barbearia',
-    id: String(i + 1),
-    nome: b.nome,
-    endereco: b.endereco,
-    bairro: b.bairro,
-    cidade: 'Mossoró',
-    localizacao: { lat: b.lat, lng: b.lng },
-    librasSupport: b.libras,
-    visualMenuActive: b.menuVisual && pro,
-    plano: pro ? 'pro' : 'free',
-    whatsapp: pro ? b.whatsapp : undefined,
-    horarioFuncionamento: b.horario,
-    avaliacao: b.avaliacao,
-    bio: b.bio,
-    recursosAcessibilidade: b.recursos,
-    servicos,
-  };
-});
+const barbearias: Barbearia[] = dados.barbearias.map((b, i) => ({
+  tipo: 'barbearia',
+  id: String(i + 1),
+  nome: b.nome,
+  profissional: b.profissional,
+  isDeafProfessional: b.surdo,
+  precoBase: b.precoBase,
+  endereco: b.endereco,
+  bairro: b.bairro,
+  cidade: b.cidade,
+  localizacao: { lat: b.lat, lng: b.lng },
+  librasSupport: b.libras,
+  visualMenuActive: b.menuVisual,
+  plano: b.plano === 'pro' ? 'pro' : 'free',
+  whatsapp: b.plano === 'pro' ? b.whatsapp : undefined,
+  horarioFuncionamento: b.horario,
+  avaliacao: b.avaliacao,
+  bio: b.bio,
+  servicos: b.servicos.map((s, j) => ({ ...s, id: `${i + 1}-${j + 1}` })),
+}));
 
 function distanciaKm(a: Coordenadas, b: Coordenadas): number {
   const rad = (g: number) => (g * Math.PI) / 180;
@@ -44,17 +41,10 @@ function distanciaKm(a: Coordenadas, b: Coordenadas): number {
 
 export const barbeariaRepositoryDemo: IBarbeariaRepository = {
   async buscarProximas(filtros) {
-    const todos: EstabelecimentoProximo[] = [
-      ...barbearias.map((b) => ({ ...b, distanciaKm: distanciaKm(filtros.origem, b.localizacao) })),
-      ...dados.profissionais.map((p, i) => ({
-        tipo: 'profissional' as const,
-        id: String(i + 1),
-        nome: p.nome,
-        localizacao: { lat: p.lat, lng: p.lng },
-        isDeafProfessional: p.surdo,
-        distanciaKm: distanciaKm(filtros.origem, p),
-      })),
-    ];
+    const todos: EstabelecimentoProximo[] = barbearias.map((b) => ({
+      ...b,
+      distanciaKm: distanciaKm(filtros.origem, b.localizacao),
+    }));
     const ehPro = (e: EstabelecimentoProximo) => Number(e.tipo === 'barbearia' && e.plano === 'pro');
     const noRaio = todos
       .filter((e) => e.distanciaKm <= filtros.raioKm)

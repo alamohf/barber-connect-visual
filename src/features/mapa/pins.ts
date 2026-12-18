@@ -19,7 +19,8 @@ export const ESTILOS_PIN: Record<TipoPin, EstiloPin> = {
 };
 
 export function tipoDoPin(e: Estabelecimento): TipoPin {
-  if (e.tipo === "profissional") return e.isDeafProfessional ? "barbeiro-surdo" : "profissional";
+  if (e.isDeafProfessional) return "barbeiro-surdo";
+  if (e.tipo === "profissional") return "profissional";
   return e.librasSupport ? "barbearia-libras" : "barbearia";
 }
 

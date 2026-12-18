@@ -42,9 +42,6 @@ export function assinarMeusAgendamentos(avisar: () => void) {
   };
 }
 
-/** Tira da lista deste aparelho; não cancela a reserva no servidor. */
-export const removerMeuAgendamento = (id: string) => gravar(listar().filter((a) => a.id !== id));
-
 export function lembrarReservas(repositorio: IReservaRepository): IReservaRepository {
   return {
     horariosOcupados: (barbeariaId, data) => repositorio.horariosOcupados(barbeariaId, data),
@@ -52,6 +49,10 @@ export function lembrarReservas(repositorio: IReservaRepository): IReservaReposi
       const agendamento = await repositorio.reservar(pedido);
       gravar([agendamento, ...listar()]);
       return agendamento;
+    },
+    async cancelar(id) {
+      await repositorio.cancelar(id);
+      gravar(listar().filter((a) => a.id !== id));
     },
   };
 }

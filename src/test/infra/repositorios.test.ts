@@ -32,6 +32,14 @@ describe('busca por proximidade (demo)', () => {
 describe('reserva (demo)', () => {
   beforeEach(() => localStorage.clear());
 
+  it('libera o horário quando a reserva é cancelada', async () => {
+    const pedido = { barbeariaId: '1', servicoId: '1-1', data: '2030-01-11', horario: '09:00', clienteNome: 'Ana' };
+    const { id } = await reservas.reservar(pedido);
+    await reservas.cancelar(id);
+    await expect(reservas.horariosOcupados('1', '2030-01-11')).resolves.toEqual([]);
+    await expect(reservas.reservar(pedido)).resolves.toMatchObject({ horario: '09:00' });
+  });
+
   it('recusa o mesmo horário duas vezes', async () => {
     const pedido = { barbeariaId: '1', servicoId: '1-1', data: '2030-01-10', horario: '09:00', clienteNome: 'Ana' };
     await expect(reservas.reservar(pedido)).resolves.toMatchObject({ servico: 'Corte Social ou Máquina', preco: 30 });

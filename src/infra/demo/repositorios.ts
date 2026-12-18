@@ -93,4 +93,8 @@ export const reservaRepositoryDemo: IReservaRepository = {
     localStorage.setItem(CHAVE, JSON.stringify([...lerAgendamentos(), agendamento]));
     return agendamento;
   },
+
+  async cancelar(id) {
+    localStorage.setItem(CHAVE, JSON.stringify(lerAgendamentos().filter((a) => a.id !== id)));
+  },
 };

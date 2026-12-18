@@ -67,10 +67,28 @@ async function reservar(request: Request): Promise<Response> {
   }
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Sem login: o id é um UUID aleatório, entregue só a quem reservou (nenhuma rota lista ids).
+async function cancelar(url: URL): Promise<Response> {
+  const id = url.searchParams.get('id') ?? '';
+  if (!UUID.test(id)) return erro('Agendamento inválido', 400);
+
+  try {
+    const sql = banco();
+    await sql`delete from agendamentos where id = ${id}`;
+    // Já cancelado também é sucesso, para a lista do aparelho poder ser limpa.
+    return new Response(null, { status: 204 });
+  } catch (e) {
+    return falhaInterna('Erro ao cancelar:', e);
+  }
+}
+
 export default {
   async fetch(request: Request): Promise<Response> {
     if (request.method === 'GET') return listarOcupados(new URL(request.url));
     if (request.method === 'POST') return reservar(request);
+    if (request.method === 'DELETE') return cancelar(new URL(request.url));
     return erro('Método não permitido', 405);
   },
 };

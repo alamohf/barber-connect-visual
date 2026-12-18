@@ -17,6 +17,12 @@ describe('validação da API', () => {
     expect((await post({ barbeariaId: '1 or 1=1', servicoId: '1', clienteNome: 'Ana' })).status).toBe(400);
   });
 
+  it('recusa cancelamento sem um id válido', async () => {
+    for (const url of ['http://x/api/agendamentos', 'http://x/api/agendamentos?id=1%20or%201=1']) {
+      expect((await agendamentos.fetch(new Request(url, { method: 'DELETE' }))).status).toBe(400);
+    }
+  });
+
   it('recusa data passada, distante ou horário fora da lista', () => {
     const agora = new Date('2026-12-15T15:00:00Z'); // 12:00 em Mossoró
     expect(problemaNoHorario('2026-12-15', '10:30', agora)).toMatch(/passou/);

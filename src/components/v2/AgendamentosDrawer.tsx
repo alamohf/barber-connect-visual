@@ -1,11 +1,28 @@
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Calendar, Scissors, Trash2, X } from "lucide-react";
-import { removerMeuAgendamento } from "@/infra/meusAgendamentos";
+import type { Agendamento } from "@/domain";
+import { reservaRepository } from "@/infra";
 import { useMeusAgendamentos } from "./useMeusAgendamentos";
 
 const reais = (valor: number) => valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export function AgendamentosDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const agendamentos = useMeusAgendamentos();
+  const cliente = useQueryClient();
+  const [erro, setErro] = useState("");
+
+  async function cancelar(ag: Agendamento) {
+    const quando = `${ag.data.split("-").reverse().join("/")} às ${ag.horario}`;
+    if (!window.confirm(`Cancelar o agendamento de ${quando}? O horário volta a ficar disponível.`)) return;
+    setErro("");
+    try {
+      await reservaRepository.cancelar(ag.id);
+      await cliente.invalidateQueries({ queryKey: ["horariosOcupados"] });
+    } catch {
+      setErro("Não foi possível cancelar. Tente de novo.");
+    }
+  }
 
   if (!open) return null;
 
@@ -33,6 +50,12 @@ export function AgendamentosDrawer({ open, onClose }: { open: boolean; onClose: 
             <X className="w-5 h-5" />
           </button>
         </div>
+
+        {erro && (
+          <p role="alert" className="mt-3 text-sm font-medium text-red-700">
+            {erro}
+          </p>
+        )}
 
         {agendamentos.length === 0 ? (
           <div className="py-10 text-center">
@@ -69,8 +92,8 @@ export function AgendamentosDrawer({ open, onClose }: { open: boolean; onClose: 
 
                 <button
                   type="button"
-                  onClick={() => removerMeuAgendamento(ag.id)}
-                  aria-label={`Remover da lista: ${ag.barbeariaNome}`}
+                  onClick={() => cancelar(ag)}
+                  aria-label={`Cancelar agendamento: ${ag.barbeariaNome}`}
                   className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-red-700 hover:border-red-200 cursor-pointer shrink-0"
                 >
                   <Trash2 className="w-4 h-4" />

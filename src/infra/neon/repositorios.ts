@@ -46,4 +46,9 @@ export const reservaRepositoryNeon: IReservaRepository = {
     if (resposta.status === 409) throw new HorarioOcupadoError();
     return ler(resposta);
   },
+
+  async cancelar(id) {
+    const resposta = await fetch(`/api/agendamentos?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (!resposta.ok) throw new Error('Não foi possível cancelar o agendamento.');
+  },
 };

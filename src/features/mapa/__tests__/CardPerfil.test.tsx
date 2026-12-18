@@ -31,7 +31,8 @@ describe("CardPerfil", () => {
 
   it("barbearia Pro tem agendamento e WhatsApp", () => {
     abrir(barbearia({}));
-    expect(screen.getByRole("link", { name: "Agendar" })).toHaveAttribute("href", "/agendamento?barbearia=7");
+    expect(screen.getByRole("link", { name: "Agendar" })).toHaveAttribute("href", "/agendamento?barbeariaId=7");
+    expect(screen.getByRole("link", { name: "Ver perfil" })).toHaveAttribute("href", "/perfil-barbearia?id=7");
     expect(screen.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/5584900000000");
   });
 

@@ -1,5 +1,5 @@
-import { useNavigate } from 'react-router-dom';
-import { Scissors, User, Users } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { MapPin, Scissors, User, Users } from 'lucide-react';
 import { useSelection } from '@/contexts/SelectionContext';
 import { ServiceType } from '@/types/barber';
 
@@ -35,6 +35,14 @@ const Index = () => {
       {/* Service Options */}
       <main className="flex-1 container max-w-lg mx-auto px-6 pb-8">
         <div className="flex flex-col gap-4">
+          <Link
+            to="/mapa"
+            className="flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-primary px-4 text-lg font-bold text-primary-foreground hover:bg-primary/90"
+          >
+            <MapPin className="h-6 w-6" aria-hidden />
+            Encontrar barbearias no mapa
+          </Link>
+
           {/* Cabelo */}
           <button
             onClick={() => handleServiceSelect('hair')}

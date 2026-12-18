@@ -1,6 +1,6 @@
 import {
   Accessibility, Brain, CalendarDays, Eye, MessageCircle, MessageSquareText,
-  Star, VolumeX, X, type LucideIcon,
+  Star, Store, VolumeX, X, type LucideIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { podeExibirWhatsapp, type EstabelecimentoProximo, type RecursosAcessibilidade } from "@/domain";
@@ -84,10 +84,19 @@ export function CardPerfil({ item, referencia, onFechar }: Props) {
         </ul>
       )}
 
+      {item.tipo === "barbearia" && (
+        <Link
+          to={`/perfil-barbearia?id=${encodeURIComponent(item.id)}`}
+          className={`${botao} mt-4 border hover:bg-muted`}
+        >
+          <Store className="h-4 w-4" aria-hidden /> Ver perfil
+        </Link>
+      )}
+
       {item.tipo === "barbearia" ? (
-        <div className="mt-4 flex gap-2">
+        <div className="mt-2 flex gap-2">
           <Link
-            to={`/agendamento?barbearia=${encodeURIComponent(item.id)}`}
+            to={`/agendamento?barbeariaId=${encodeURIComponent(item.id)}`}
             className={`${botao} bg-primary text-primary-foreground hover:bg-primary/90`}
           >
             <CalendarDays className="h-4 w-4" aria-hidden /> Agendar

@@ -1,7 +1,7 @@
 {
-  "name": "Barbearia Acessível",
-  "short_name": "Barbearia",
-  "description": "Aplicativo para facilitar a comunicação entre barbeiros surdos e clientes",
+  "name": "Barber Connect Visual",
+  "short_name": "Barber Connect",
+  "description": "Barbearias inclusivas e barbeiros surdos perto de você",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

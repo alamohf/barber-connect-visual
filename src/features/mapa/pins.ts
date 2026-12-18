@@ -14,7 +14,7 @@ interface EstiloPin {
 }
 
 export const ESTILOS_PIN: Record<TipoPin, EstiloPin> = {
-  "barbeiro-surdo": { rotulo: "Barbeiro Surdo", Icone: EarOff, classes: "rounded-full bg-violet-700" },
+  "barbeiro-surdo": { rotulo: "Barbeiro Surdo", Icone: EarOff, classes: "rounded-full bg-blue-700" },
   "barbearia-libras": { rotulo: "Barbearia Inclusiva / Libras", Icone: Hand, classes: "rounded-[6px] bg-teal-700" },
   barbearia: { rotulo: "Outra barbearia", Icone: Scissors, classes: "rounded-[6px] bg-slate-600" },
   profissional: { rotulo: "Outro profissional", Icone: Scissors, classes: "rounded-full bg-slate-600" },

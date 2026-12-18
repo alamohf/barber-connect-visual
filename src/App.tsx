@@ -16,7 +16,6 @@ import {
   useAssinatura,
 } from "@/contexts/AssinaturaContext";
 
-import Index from "./pages/Index";
 import HaircutCatalog from "./pages/HaircutCatalog";
 import HaircutDetails from "./pages/HaircutDetails";
 import BeardCatalog from "./pages/BeardCatalog";
@@ -126,7 +125,7 @@ const App = () => (
 
             <BrowserRouter>
               <Routes>
-                <Route path="/" element={<Index />} />
+                <Route path="/" element={<MapaPage />} />
                 <Route path="/haircut" element={<HaircutCatalog />} />
                 <Route path="/haircut/details" element={<HaircutDetails />} />
                 <Route path="/beard" element={<BeardCatalog />} />

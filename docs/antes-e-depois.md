@@ -106,11 +106,11 @@ O pacote cresceu porque um componente antigo importa todos os ícones da bibliot
 
 ## 9. Próximos passos (em ordem)
 
-1. Dividir o pacote por rota, para nenhum bloco passar de 500 kB.
-2. Privacidade (LGPD): aviso ao lado do campo de nome da reserva, página de privacidade e prazo para apagar reservas antigas. Hoje o nome é gravado sem aviso.
+1. Privacidade (LGPD): aviso ao lado do campo de nome da reserva, página de privacidade e prazo para apagar reservas antigas. Hoje o nome é gravado sem aviso.
+2. Segurança da API: limite de requisições nas rotas de escrita e cabeçalhos de segurança; hoje a rota pública de reservas não tem limite.
 3. Trocar o `react-router` para a versão 7 e atualizar `vite` e `vitest` (vulnerabilidades que sobram).
 4. Remover o código herdado do sistema anterior (6 páginas e 6 rotas, sem ligação com o app novo) e o componente de ícones dinâmico: deixa o repositório só com o MVP e deve reduzir o pacote em cerca de 35%, a confirmar.
-5. Segurança da API: limite de requisições nas rotas de escrita e cabeçalhos de segurança; hoje a rota pública de reservas não tem limite.
+5. Dividir o pacote por rota, para nenhum bloco passar de 500 kB.
 6. Autenticação real do barbeiro e uma tela para a barbearia gerenciar a própria agenda.
 7. Cobrança real do plano Pro.
 8. Perguntar a cada barbearia quais recursos de acessibilidade oferece, e voltar a exibi-los no perfil.
